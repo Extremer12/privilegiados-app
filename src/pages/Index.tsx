@@ -198,29 +198,48 @@ const Index = () => {
         return profilesMap[id]?.full_name || "Usuario";
       };
 
-      const { data: songs, error: songsError } = await supabase
+      let songsQuery = supabase
         .from("songs")
         .select("id, title, created_at, created_by")
         .order("created_at", { ascending: false })
         .limit(4);
 
-      const { data: setlists, error: setlistsError } = await supabase
+      let setlistsQuery = supabase
         .from("setlists")
         .select("id, title, created_at, created_by")
         .order("created_at", { ascending: false })
         .limit(4);
 
-      const { data: events, error: eventsError } = await supabase
+      let eventsQuery = supabase
         .from("events")
         .select("id, title, created_at, created_by")
         .order("created_at", { ascending: false })
         .limit(4);
 
-      const { data: chatMessages, error: chatMessagesError } = await supabase
+      let chatQuery = supabase
         .from("chat_messages")
         .select("id, content, created_at, author_id")
         .order("created_at", { ascending: false })
         .limit(4);
+
+      if (groupId) {
+        songsQuery = songsQuery.eq("group_id", groupId);
+        setlistsQuery = setlistsQuery.eq("group_id", groupId);
+        eventsQuery = eventsQuery.eq("group_id", groupId);
+        chatQuery = chatQuery.eq("group_id", groupId);
+      }
+
+      const [songsRes, setlistsRes, eventsRes, chatRes] = await Promise.all([
+        songsQuery,
+        setlistsQuery,
+        eventsQuery,
+        chatQuery
+      ]);
+
+      const songs = songsRes.data;
+      const setlists = setlistsRes.data;
+      const events = eventsRes.data;
+      const chatMessages = chatRes.data;
 
       const activities: any[] = [];
 

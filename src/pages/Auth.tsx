@@ -2,8 +2,10 @@ import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
-import { Loader2 } from "lucide-react";
-import { motion } from "framer-motion";
+import { Loader2, Mail, Lock, User, ChevronDown, ChevronUp } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 
 const GoogleIcon = () => (
   <svg viewBox="0 0 24 24" width="20" height="20" xmlns="http://www.w3.org/2000/svg">
@@ -56,7 +58,14 @@ const Particles = () => {
 
 const Auth = () => {
   const [loading, setLoading] = useState(false);
-  const { signInWithGoogle, user } = useAuth();
+  const [emailLoading, setEmailLoading] = useState(false);
+  const [showEmailForm, setShowEmailForm] = useState(false);
+  const [isRegister, setIsRegister] = useState(false);
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
+  const { signInWithGoogle, signInWithEmail, signUpWithEmail, user } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const redirect = searchParams.get("redirect") || "/";
@@ -80,21 +89,59 @@ const Auth = () => {
     }
   };
 
+  const handleEmailSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email.trim() || !password) {
+      toast.error("Completa correo y contraseña");
+      return;
+    }
+
+    if (isRegister && password.length < 6) {
+      toast.error("La contraseña debe tener al menos 6 caracteres");
+      return;
+    }
+
+    setEmailLoading(true);
+    try {
+      if (isRegister) {
+        const { needsEmailConfirmation } = await signUpWithEmail(email, password, fullName);
+        if (needsEmailConfirmation) {
+          toast.success("Cuenta creada", {
+            description: "Revisa tu correo electrónico para confirmar tu cuenta e iniciar sesión.",
+          });
+          setIsRegister(false);
+        } else {
+          toast.success("¡Bienvenido a Privilegiados App!");
+        }
+      } else {
+        await signInWithEmail(email, password);
+        toast.success("Sesión iniciada");
+      }
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : "No se pudo autenticar";
+      toast.error("Error de acceso", {
+        description: message,
+      });
+    } finally {
+      setEmailLoading(false);
+    }
+  };
+
   return (
-    <div className="min-h-screen flex flex-col items-center justify-end pb-16 relative overflow-hidden bg-black">
+    <div className="min-h-screen flex flex-col items-center justify-end pb-12 relative overflow-hidden bg-black">
       {/* Background Image with Slow Zoom & Gradient Overlay */}
-      <motion.div 
+      <motion.div
         className="absolute inset-0 z-0"
         initial={{ scale: 1.15 }}
         animate={{ scale: 1.05 }}
         transition={{ duration: 25, ease: "linear", repeat: Infinity, repeatType: "mirror" }}
         style={{
-          backgroundImage: "url('/login.png')",
+          backgroundImage: "url('/login.webp')",
           backgroundSize: "cover",
           backgroundPosition: "center",
         }}
       >
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0a0e17] via-[#0a0e17]/60 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0a0e17] via-[#0a0e17]/70 to-transparent" />
       </motion.div>
 
       {/* Gold Particles */}
@@ -106,11 +153,11 @@ const Auth = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: "easeOut" }}
-          className="text-center mb-10"
+          className="text-center mb-8"
         >
           <h1 className="text-4xl md:text-5xl font-black text-white tracking-tighter mb-3 drop-shadow-2xl">
             PRIVILEGIADOS
-            <br/>
+            <br />
             APP
           </h1>
           <div className="h-1 w-20 bg-secondary mx-auto rounded-full shadow-[0_0_15px_rgba(251,191,36,0.6)]" />
@@ -120,17 +167,16 @@ const Auth = () => {
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.3, duration: 0.5 }}
-          className="w-full"
+          className="w-full space-y-3"
         >
           {/* Google Login Button */}
           <button
             onClick={handleGoogleLogin}
-            disabled={loading}
-            className="w-full flex items-center justify-center gap-3 h-[60px] rounded-2xl bg-white text-black font-bold text-[15px] transition-all duration-300 active:scale-[0.97] hover:bg-gray-100 hover:shadow-[0_0_30px_rgba(255,255,255,0.25)] disabled:opacity-50 disabled:pointer-events-none shadow-2xl relative overflow-hidden group"
+            disabled={loading || emailLoading}
+            className="w-full flex items-center justify-center gap-3 h-[58px] rounded-2xl bg-white text-black font-bold text-[15px] transition-all duration-300 active:scale-[0.97] hover:bg-gray-100 hover:shadow-[0_0_30px_rgba(255,255,255,0.25)] disabled:opacity-50 disabled:pointer-events-none shadow-2xl relative overflow-hidden group"
           >
-            {/* Subtle button shine effect */}
             <div className="absolute inset-0 -translate-x-full group-hover:animate-[shimmer_1.5s_infinite] bg-gradient-to-r from-transparent via-black/5 to-transparent skew-x-12" />
-            
+
             {loading ? (
               <Loader2 className="h-6 w-6 animate-spin text-gray-500" />
             ) : (
@@ -140,16 +186,124 @@ const Auth = () => {
               </>
             )}
           </button>
+
+          {/* Toggle Email Login */}
+          <button
+            type="button"
+            onClick={() => setShowEmailForm((prev) => !prev)}
+            className="w-full flex items-center justify-center gap-2 h-11 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white/90 text-xs font-bold uppercase tracking-wider backdrop-blur-md transition-all"
+          >
+            <Mail className="w-4 h-4 text-secondary" />
+            <span>{showEmailForm ? "Ocultar acceso con correo" : "Acceder con correo y contraseña"}</span>
+            {showEmailForm ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+          </button>
+
+          {/* Collapsible Email/Password Form */}
+          <AnimatePresence>
+            {showEmailForm && (
+              <motion.form
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                onSubmit={handleEmailSubmit}
+                className="overflow-hidden rounded-2xl bg-[#0b1120]/90 border border-white/15 backdrop-blur-xl p-4 space-y-3 shadow-2xl"
+              >
+                {isRegister && (
+                  <div className="relative">
+                    <User className="w-4 h-4 text-white/40 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <Input
+                      type="text"
+                      placeholder="Nombre completo"
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      className="pl-10 h-11 bg-white/5 border-white/10 text-white placeholder:text-white/40 rounded-xl"
+                      autoComplete="name"
+                    />
+                  </div>
+                )}
+
+                <div className="relative">
+                  <Mail className="w-4 h-4 text-white/40 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <Input
+                    type="email"
+                    placeholder="Correo electrónico"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                    className="pl-10 h-11 bg-white/5 border-white/10 text-white placeholder:text-white/40 rounded-xl"
+                    autoComplete="email"
+                  />
+                </div>
+
+                <div className="relative">
+                  <Lock className="w-4 h-4 text-white/40 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <Input
+                    type="password"
+                    placeholder="Contraseña"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                    minLength={6}
+                    className="pl-10 h-11 bg-white/5 border-white/10 text-white placeholder:text-white/40 rounded-xl"
+                    autoComplete={isRegister ? "new-password" : "current-password"}
+                  />
+                </div>
+
+                <Button
+                  type="submit"
+                  disabled={emailLoading || loading}
+                  className="w-full h-11 rounded-xl bg-secondary text-primary font-black text-xs uppercase tracking-wider hover:bg-secondary/90"
+                >
+                  {emailLoading ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : isRegister ? (
+                    "Crear cuenta"
+                  ) : (
+                    "Ingresar"
+                  )}
+                </Button>
+
+                <button
+                  type="button"
+                  onClick={() => setIsRegister((prev) => !prev)}
+                  className="w-full text-center text-xs text-white/70 hover:text-white font-semibold pt-1"
+                >
+                  {isRegister
+                    ? "¿Ya tienes cuenta? Inicia sesión aquí"
+                    : "¿No tienes cuenta? Regístrate con tu correo"}
+                </button>
+              </motion.form>
+            )}
+          </AnimatePresence>
         </motion.div>
 
-        <motion.p 
+        <motion.p
           initial={{ opacity: 0 }}
           animate={{ opacity: 0.6 }}
           transition={{ delay: 0.8 }}
-          className="mt-8 text-[10px] text-white uppercase tracking-[0.25em] font-bold"
+          className="mt-6 text-[10px] text-white uppercase tracking-[0.25em] font-bold"
         >
           Ministerio de Alabanza
         </motion.p>
+
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 0.6 }}
+          transition={{ delay: 0.9 }}
+          className="mt-3 flex items-center justify-center gap-3 text-[11px] text-white/50"
+        >
+          <Link to="/privacidad" className="hover:text-white/80 underline transition-colors">
+            Privacidad
+          </Link>
+          <span>•</span>
+          <Link to="/terminos" className="hover:text-white/80 underline transition-colors">
+            Términos
+          </Link>
+          <span>•</span>
+          <Link to="/eliminar-cuenta" className="hover:text-white/80 underline transition-colors">
+            Eliminar Cuenta
+          </Link>
+        </motion.div>
       </div>
     </div>
   );

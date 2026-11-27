@@ -2,3 +2,15 @@ project_id = "eyfbjkuvppmthfzfrdew"
 
 [functions.send-push-notification]
 verify_jwt = false
+
+[functions.ai-song-assistant]
+verify_jwt = false
+
+[functions.mp-create-preference]
+verify_jwt = false
+
+[functions.mp-verify-payment]
+verify_jwt = false
+
+[functions.mp-webhook]
+verify_jwt = false

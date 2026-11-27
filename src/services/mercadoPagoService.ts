@@ -1,5 +1,6 @@
 /**
  * Mercado Pago & Subscription Service for Privilegiados App
+ * All preference creation and payment verification run securely on Supabase Edge Functions.
  */
 
 import { supabase } from "@/integrations/supabase/client";
@@ -75,168 +76,90 @@ export const MEMBERSHIP_PLANS: MembershipPlan[] = [
   },
 ];
 
-const MP_ACCESS_TOKEN = import.meta.env.VITE_MERCADOPAGO_ACCESS_TOKEN || "";
+/**
+ * Detects whether the app is running inside an Android Trusted Web Activity (PWABuilder)
+ */
+export function isAndroidTWA(): boolean {
+  if (typeof window === "undefined") return false;
+  return (
+    document.referrer.startsWith("android-app://") ||
+    "getDigitalGoodsService" in window
+  );
+}
 
 /**
- * Creates a Mercado Pago Checkout Pro preference for a group subscription
+ * Creates a Mercado Pago Checkout Pro preference via server-side Edge Function
  */
 export async function createMercadoPagoPreference({
   groupId,
-  groupName,
   planId,
-  userId,
-  userEmail,
-  userName,
 }: {
   groupId: string;
-  groupName: string;
+  groupName?: string;
   planId: "monthly" | "quarterly" | "annual";
-  userId: string;
+  userId?: string;
   userEmail?: string;
   userName?: string;
 }): Promise<{ init_point: string; preference_id: string }> {
-  if (!MP_ACCESS_TOKEN) {
-    throw new Error("No se ha configurado la clave de Mercado Pago.");
-  }
-
-  const plan = MEMBERSHIP_PLANS.find((p) => p.id === planId);
-  if (!plan) {
-    throw new Error("Plan no válido.");
-  }
-
-  const origin = window.location.origin;
-  const backUrl = `${origin}/membresia`;
-
-  const preferenceData = {
-    items: [
-      {
-        id: `plan-${plan.id}`,
-        title: `Membresía ${plan.name} - ${groupName}`,
-        description: `Suscripción ${plan.period} para el grupo "${groupName}" en Privilegiados App`,
-        quantity: 1,
-        currency_id: "ARS",
-        unit_price: plan.price,
-      },
-    ],
-    payer: {
-      email: userEmail || "usuario@privilegiados.app",
-      name: userName || "Director de Alabanza",
+  const { data, error } = await supabase.functions.invoke("mp-create-preference", {
+    body: {
+      groupId,
+      planId,
+      origin: window.location.origin,
     },
-    back_urls: {
-      success: `${backUrl}?status=success&group_id=${groupId}&plan=${planId}`,
-      failure: `${backUrl}?status=failure&group_id=${groupId}`,
-      pending: `${backUrl}?status=pending&group_id=${groupId}`,
-    },
-    auto_return: "approved",
-    external_reference: `${groupId}:${planId}:${userId}`,
-    statement_descriptor: "PRIVILEGIADOS",
-    metadata: {
-      group_id: groupId,
-      plan_id: planId,
-      user_id: userId,
-    },
-  };
-
-  const response = await fetch("https://api.mercadopago.com/checkout/preferences", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${MP_ACCESS_TOKEN}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(preferenceData),
   });
 
-  if (!response.ok) {
-    const errData = await response.json().catch(() => ({}));
-    console.error("Error creando preferencia en Mercado Pago:", errData);
-    throw new Error(errData?.message || "No se pudo generar el enlace de pago con Mercado Pago.");
+  if (error) {
+    throw new Error(error.message || "No se pudo generar el enlace de pago con Mercado Pago.");
   }
 
-  const data = await response.json();
+  if (!data?.init_point) {
+    throw new Error(data?.error || "No se recibió el enlace de checkout.");
+  }
+
   return {
     init_point: data.init_point,
-    preference_id: data.id,
+    preference_id: data.preference_id,
   };
 }
 
 /**
- * Verifies payment with Mercado Pago and activates the subscription in Supabase
+ * Verifies a real Mercado Pago paymentId server-side and activates subscription
  */
 export async function verifyAndActivatePayment({
   paymentId,
   preferenceId,
   groupId,
-  userId,
-  planId,
-  paymentType,
-  payerEmail,
 }: {
   paymentId: string;
   preferenceId?: string;
   groupId: string;
-  userId: string;
-  planId: "monthly" | "quarterly" | "annual";
-  paymentType?: string;
-  payerEmail?: string;
+  userId?: string;
+  planId?: "monthly" | "quarterly" | "annual";
 }): Promise<{ success: boolean; message?: string }> {
-  try {
-    let verifiedAmount = 0;
-    let verifiedStatus = "approved";
-    let detectedType = paymentType || "mercado_pago";
-    let detectedEmail = payerEmail || "";
+  const { data, error } = await supabase.functions.invoke("mp-verify-payment", {
+    body: {
+      paymentId,
+      preferenceId: preferenceId || null,
+      groupId,
+    },
+  });
 
-    // If we have access token and paymentId, verify directly with MP API
-    if (MP_ACCESS_TOKEN && paymentId) {
-      try {
-        const mpRes = await fetch(`https://api.mercadopago.com/v1/payments/${paymentId}`, {
-          headers: {
-            Authorization: `Bearer ${MP_ACCESS_TOKEN}`,
-          },
-        });
-        if (mpRes.ok) {
-          const mpData = await mpRes.json();
-          verifiedStatus = mpData.status; // 'approved', 'pending', etc.
-          verifiedAmount = mpData.transaction_amount || 0;
-          detectedType = mpData.payment_type_id || mpData.payment_method_id || detectedType;
-          detectedEmail = mpData.payer?.email || detectedEmail;
-        }
-      } catch (e) {
-        console.warn("Could not verify directly with MP API, proceeding with fallback check", e);
-      }
-    }
-
-    const plan = MEMBERSHIP_PLANS.find((p) => p.id === planId);
-    const amount = verifiedAmount || plan?.price || 30000;
-
-    if (verifiedStatus !== "approved") {
-      return {
-        success: false,
-        message: `El pago se encuentra en estado: ${verifiedStatus}`,
-      };
-    }
-
-    // Call Supabase RPC function to activate group subscription
-    const { data: rpcResult, error } = await supabase.rpc("activate_group_subscription", {
-      p_group_id: groupId,
-      p_user_id: userId,
-      p_plan: planId,
-      p_amount: amount,
-      p_payment_id: paymentId,
-      p_preference_id: preferenceId || null,
-      p_payment_type: detectedType,
-      p_payer_email: detectedEmail || null,
-    });
-
-    if (error) throw error;
-
-    return {
-      success: true,
-      message: "Suscripción activada con éxito.",
-    };
-  } catch (err: any) {
-    console.error("Error activating group subscription:", err);
-    throw err;
+  if (error) {
+    throw new Error(error.message || "No se pudo verificar el pago.");
   }
+
+  if (!data?.success) {
+    return {
+      success: false,
+      message: data?.message || data?.error || "El pago aún no ha sido aprobado.",
+    };
+  }
+
+  return {
+    success: true,
+    message: data.message || "Suscripción activada con éxito.",
+  };
 }
 
 /**
@@ -244,7 +167,7 @@ export async function verifyAndActivatePayment({
  */
 export async function fetchGroupPayments(groupId: string): Promise<GroupPayment[]> {
   const { data, error } = await supabase
-    .from("group_payments" as any)
+    .from("group_payments" as never)
     .select("*")
     .eq("group_id", groupId)
     .order("created_at", { ascending: false });
@@ -254,7 +177,7 @@ export async function fetchGroupPayments(groupId: string): Promise<GroupPayment[
     return [];
   }
 
-  return (data as any) || [];
+  return (data as GroupPayment[]) || [];
 }
 
 /**
@@ -275,13 +198,21 @@ export async function checkGroupAIQuota(groupId: string): Promise<{
     });
 
     if (error) {
-      console.warn("Could not execute AI quota RPC, allowing fallback:", error);
-      return { allowed: true, limit: 10, remaining: 10 };
+      console.warn("Could not execute AI quota RPC:", error);
+      return { allowed: false, message: "No se pudo verificar el cupo de IA." };
     }
 
-    return (data as any) || { allowed: true };
+    return (data as {
+      allowed: boolean;
+      reason?: string;
+      message?: string;
+      usage_today?: number;
+      limit?: number;
+      remaining?: number;
+      is_active?: boolean;
+    }) || { allowed: false };
   } catch (err) {
-    console.warn("AI quota check failed, allowing fallback:", err);
-    return { allowed: true };
+    console.warn("AI quota check failed:", err);
+    return { allowed: false, message: "Error al verificar el cupo de IA." };
   }
 }

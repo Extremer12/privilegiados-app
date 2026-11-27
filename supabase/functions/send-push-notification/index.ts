@@ -23,7 +23,14 @@ serve(async (req) => {
   }
 
   try {
-    const authHeader = req.headers.get('Authorization')!;
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader) {
+      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+        status: 401,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      });
+    }
+
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const vapidPublicKey = Deno.env.get('VAPID_PUBLIC_KEY')!;
@@ -34,7 +41,7 @@ serve(async (req) => {
     }
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
-    
+
     // Validate request
     const payload: PushPayload = await req.json();
     if (!payload.title || !payload.body || !payload.type) {
@@ -44,13 +51,12 @@ serve(async (req) => {
       });
     }
 
-    // Check authorization
-    // If it's the service role key (from a trigger), skip user validation
-    const isServiceRole = authHeader === `Bearer ${supabaseServiceKey}`;
-    
+    const token = authHeader.replace('Bearer ', '').trim();
+    const isServiceRole = token === supabaseServiceKey;
+
     if (!isServiceRole) {
       const { data: { user }, error: authError } = await createClient(supabaseUrl, Deno.env.get('SUPABASE_ANON_KEY')!)
-        .auth.getUser(authHeader.replace('Bearer ', ''));
+        .auth.getUser(token);
 
       if (authError || !user) {
         return new Response(JSON.stringify({ error: 'Unauthorized' }), {
@@ -59,20 +65,59 @@ serve(async (req) => {
         });
       }
 
-      // Check if user is admin/moderator for global announcements
-      if (!payload.targetUserIds || payload.targetUserIds.length === 0) {
-        const { data: roleData } = await supabase
-          .from('user_roles')
-          .select('role')
-          .eq('user_id', user.id)
-          .maybeSingle();
+      // Allow users to send a test push only to themselves, or leaders/admins to send notifications
+      const isSelfTest =
+        Array.isArray(payload.targetUserIds) &&
+        payload.targetUserIds.length === 1 &&
+        payload.targetUserIds[0] === user.id;
 
-        const authorizedRoles = ['admin', 'moderador', 'lider'];
-        if (!roleData || !authorizedRoles.includes(roleData.role)) {
-          return new Response(JSON.stringify({ error: 'Forbidden: Insufficient permissions for global notifications' }), {
+      if (!isSelfTest) {
+        const [{ data: roleData }, { data: groupLeaderData }] = await Promise.all([
+          supabase
+            .from('user_roles')
+            .select('role')
+            .eq('user_id', user.id)
+            .in('role', ['admin', 'moderador', 'lider'])
+            .limit(1),
+          supabase
+            .from('group_members')
+            .select('group_id, role')
+            .eq('user_id', user.id)
+            .eq('status', 'approved')
+            .in('role', ['admin', 'lider', 'moderador'])
+        ]);
+
+        const hasGlobalRole = Boolean(roleData && roleData.length > 0);
+        const hasGroupRole = Boolean(groupLeaderData && groupLeaderData.length > 0);
+
+        if (!hasGlobalRole && !hasGroupRole) {
+          return new Response(JSON.stringify({ error: 'Forbidden: Insufficient permissions' }), {
             status: 403,
             headers: { ...corsHeaders, 'Content-Type': 'application/json' }
           });
+        }
+
+        // If not global admin/leader, scope targets to members of the caller's led groups
+        if (!hasGlobalRole && hasGroupRole) {
+          const ledGroupIds = groupLeaderData!.map((g) => g.group_id);
+          const { data: groupMembers } = await supabase
+            .from('group_members')
+            .select('user_id')
+            .in('group_id', ledGroupIds)
+            .eq('status', 'approved');
+
+          const allowedIds = new Set((groupMembers || []).map((m) => m.user_id));
+          if (payload.targetUserIds && payload.targetUserIds.length > 0) {
+            payload.targetUserIds = payload.targetUserIds.filter((id) => allowedIds.has(id));
+          } else {
+            payload.targetUserIds = Array.from(allowedIds);
+          }
+
+          if (payload.targetUserIds.length === 0) {
+            return new Response(JSON.stringify({ success: true, sent: 0 }), {
+              headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+            });
+          }
         }
       }
     }
@@ -83,9 +128,6 @@ serve(async (req) => {
       vapidPrivateKey
     );
 
-    console.log('Sending push:', payload.type, payload.title);
-
-    // Get subscriptions
     let query = supabase.from('push_subscriptions').select('*');
     if (payload.targetUserIds && payload.targetUserIds.length > 0) {
       query = query.in('user_id', payload.targetUserIds);
@@ -133,13 +175,12 @@ serve(async (req) => {
     const successCount = results.filter(r => r.status === 'fulfilled' && r.value.success).length;
     const toRemove = results
       .filter(r => r.status === 'fulfilled' && !r.value.success && r.value.remove)
-      .map(r => (r as any).value.endpoint);
+      .map(r => (r as PromiseFulfilledResult<{ endpoint: string }>).value.endpoint);
 
     if (toRemove.length > 0) {
       await supabase.from('push_subscriptions').delete().in('endpoint', toRemove);
     }
 
-    // Log to notification_logs
     await supabase.from('notification_logs').insert({
       type: payload.type,
       title: payload.title,
@@ -154,7 +195,7 @@ serve(async (req) => {
 
   } catch (error) {
     console.error('Error:', error);
-    return new Response(JSON.stringify({ error: error.message }), {
+    return new Response(JSON.stringify({ error: error instanceof Error ? error.message : 'Internal error' }), {
       status: 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' }
     });

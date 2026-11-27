@@ -18,6 +18,7 @@ import { Sun, Moon } from "lucide-react";
 
 import { useQuery } from "@tanstack/react-query";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
+import { Popover, PopoverTrigger, PopoverContent } from "./ui/popover";
 
 export const Navigation = () => {
   const [isMoreOpen, setIsMoreOpen] = useState(false);
@@ -144,11 +145,11 @@ export const Navigation = () => {
 
             {/* Desktop Navigation Links */}
             <div className="hidden md:flex items-center space-x-1">
-              {[...mainTabs, ...moreOptions.slice(0, 3)].map((link) => (
+              {mainTabs.map((link) => (
                 <Link
                   key={link.path}
                   to={link.path}
-                  className="relative px-4 py-2 rounded-xl group overflow-hidden"
+                  className="relative px-3.5 py-2 rounded-xl group overflow-hidden"
                 >
                   {isActive(link.path) && (
                     <motion.div
@@ -168,6 +169,41 @@ export const Navigation = () => {
                   </span>
                 </Link>
               ))}
+
+              {/* Desktop Popover for More Options */}
+              <Popover>
+                <PopoverTrigger asChild>
+                  <button
+                    className="relative px-3 py-2 rounded-xl text-sm font-bold text-neutral-400 hover:text-foreground hover:bg-white/5 transition-colors flex items-center gap-1 cursor-pointer"
+                    type="button"
+                  >
+                    <span>Más</span>
+                    <ChevronUp className="w-3.5 h-3.5 rotate-180 opacity-70" />
+                  </button>
+                </PopoverTrigger>
+                <PopoverContent align="end" className="w-56 p-2 bg-background/95 backdrop-blur-2xl border border-border shadow-2xl rounded-2xl">
+                  <div className="flex flex-col gap-1">
+                    {moreOptions.map((opt) => {
+                      const Icon = opt.icon;
+                      const active = isActive(opt.path);
+                      return (
+                        <Link
+                          key={opt.path}
+                          to={opt.path}
+                          className={`flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-bold transition-all ${
+                            active
+                              ? "bg-secondary/15 text-secondary border border-secondary/20"
+                              : "text-muted-foreground hover:text-foreground hover:bg-white/5"
+                          }`}
+                        >
+                          <Icon className={`w-4 h-4 ${active ? "text-secondary" : "text-muted-foreground"}`} />
+                          <span>{opt.name}</span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </PopoverContent>
+              </Popover>
             </div>
 
             {/* Actions (Search, Notification Bell, Profile) */}

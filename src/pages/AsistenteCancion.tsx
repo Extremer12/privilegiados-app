@@ -46,7 +46,6 @@ import {
   RealSongMatch,
 } from "@/services/geminiService";
 import { convertChordsNotation } from "@/utils/chordTransposer";
-import { checkGroupAIQuota } from "@/services/mercadoPagoService";
 
 const MUSICAL_KEYS = [
   "Original",
@@ -57,7 +56,7 @@ const MUSICAL_KEYS = [
 export default function AsistenteCancion() {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { activeGroup, isGroupAdmin, isGroupLeader } = useGroup();
+  const { activeGroup, isGroupAdmin, isGroupLeader, refetchGroups } = useGroup();
   const { isAdmin, isLeader, isModerator } = useUserRole();
   const subscription = useSubscription();
   const queryClient = useQueryClient();
@@ -106,11 +105,16 @@ export default function AsistenteCancion() {
 
     const timer = setTimeout(async () => {
       try {
-        const { data } = await supabase
+        let query = supabase
           .from("songs")
           .select("id, title, author, category, lyrics, chords, youtube_url")
-          .ilike("title", `%${songTitle.trim()}%`)
-          .limit(3);
+          .ilike("title", `%${songTitle.trim()}%`);
+
+        if (activeGroup?.id) {
+          query = query.eq("group_id", activeGroup.id);
+        }
+
+        const { data } = await query.limit(3);
         setDbMatches(data || []);
       } catch (err) {
         console.warn("Error buscando canciones en BD:", err);
@@ -118,7 +122,7 @@ export default function AsistenteCancion() {
     }, 300);
 
     return () => clearTimeout(timer);
-  }, [songTitle]);
+  }, [songTitle, activeGroup?.id]);
 
   const handleCancel = () => {
     if (abortControllerRef.current) {
@@ -183,20 +187,6 @@ export default function AsistenteCancion() {
 
   // Step 2: User selects a real song -> AI structures chords & sections over the REAL lyrics
   const handleSelectCandidate = async (songMatch: RealSongMatch, index: number) => {
-    if (activeGroup?.id) {
-      const quota = await checkGroupAIQuota(activeGroup.id);
-      if (!quota.allowed) {
-        toast.error("Límite de IA alcanzado", {
-          description: quota.message || "Has alcanzado tu límite diario de IA.",
-          action: {
-            label: "Ver Planes",
-            onClick: () => navigate("/membresia"),
-          },
-        });
-        return;
-      }
-    }
-
     if (abortControllerRef.current) {
       abortControllerRef.current.abort();
     }
@@ -212,8 +202,10 @@ export default function AsistenteCancion() {
         songMatch,
         targetKey,
         youtubeUrlOverride: youtubeInput.trim() || undefined,
+        groupId: activeGroup?.id,
         signal: controller.signal,
       });
+      refetchGroups();
 
       if (!result.found) {
         toast.error("No se pudo estructurar la canción", {
@@ -274,7 +266,13 @@ export default function AsistenteCancion() {
 
     try {
       const targetKey = selectedKey !== "Original" ? selectedKey : undefined;
-      const result = await formatRawSongWithGemini(rawText, targetKey, controller.signal);
+      const result = await formatRawSongWithGemini(
+        rawText,
+        targetKey,
+        controller.signal,
+        activeGroup?.id
+      );
+      refetchGroups();
 
       if (!result.found) {
         setSearchFeedback(result.message || "El texto no parece contener una estructura musical válida.");

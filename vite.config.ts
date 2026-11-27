@@ -13,27 +13,38 @@ export default defineConfig(({ mode }) => ({
     react(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["favicon.ico"],
+      includeAssets: ["favicon.ico", "logo.jpg"],
       manifest: {
         name: "Privilegiados App",
         short_name: "Privilegiados",
-        description: "Plataforma para el ministerio de alabanza",
-        theme_color: "#0a0e17",
-        background_color: "#0a0e17",
+        description: "Plataforma integral para ministerios de alabanza y directores musicales",
+        start_url: "/",
+        scope: "/",
         display: "standalone",
         orientation: "portrait",
+        background_color: "#0a0e17",
+        theme_color: "#0a0e17",
+        lang: "es",
+        dir: "ltr",
+        categories: ["music", "productivity", "lifestyle"],
         icons: [
           {
             src: "pwa-192x192.png",
             sizes: "192x192",
             type: "image/png",
-            purpose: "any maskable"
+            purpose: "any"
+          },
+          {
+            src: "pwa-192x192.png",
+            sizes: "192x192",
+            type: "image/png",
+            purpose: "maskable"
           },
           {
             src: "pwa-512x512.png",
             sizes: "512x512",
             type: "image/png",
-            purpose: "any maskable"
+            purpose: "any"
           },
           {
             src: "maskable-icon-512x512.png",
@@ -44,6 +55,7 @@ export default defineConfig(({ mode }) => ({
         ]
       },
       workbox: {
+        importScripts: ["/sw-push.js"],
         globPatterns: ["**/*.{js,css,html,ico,png,svg,webp,jpg,jpeg}"],
         runtimeCaching: [
           {

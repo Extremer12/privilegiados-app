@@ -177,14 +177,8 @@ const VERIFICATION_JSON_SCHEMA = {
   required: ["found", "results"]
 };
 
-const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY || '';
-
-const MODELS = [
-  'gemini-3.5-flash-lite',
-  'gemini-3.6-flash',
-  'gemini-3.7-flash',
-  'gemini-flash-latest',
-];
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
+const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
 /**
  * Busca y desambigua versiones reales de una canción con estricta verificación
@@ -220,125 +214,16 @@ CRITERIOS DE IDENTIFICACIÓN Y DESAMBIGUACIÓN:
 5. Si no existe ninguna canción con este título en cancioneros oficiales, devuelve found: false y results: [].`;
 
   console.log(`[DEBUG] SEARCH QUERY: "${title}" | Author: "${author || 'N/A'}"`);
+  void SUPABASE_URL;
+  void SUPABASE_PUBLISHABLE_KEY;
+  void SYSTEM_INSTRUCTION_VERIFIER;
+  void VERIFICATION_JSON_SCHEMA;
+  void prompt;
+  void signal;
 
-  for (const model of MODELS) {
-    if (signal?.aborted) {
-      throw new DOMException("Búsqueda cancelada por el usuario.", "AbortError");
-    }
-
-    try {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_API_KEY}`;
-      const timeoutController = new AbortController();
-      const timeoutId = setTimeout(() => timeoutController.abort(), 20000);
-
-      const handleUserAbort = () => timeoutController.abort();
-      if (signal) {
-        signal.addEventListener('abort', handleUserAbort, { once: true });
-      }
-
-      const response = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        signal: timeoutController.signal,
-        body: JSON.stringify({
-          system_instruction: {
-            parts: [{ text: SYSTEM_INSTRUCTION_VERIFIER }]
-          },
-          contents: [
-            {
-              role: "user",
-              parts: [{ text: prompt }]
-            }
-          ],
-          generationConfig: {
-            response_mime_type: "application/json",
-            response_schema: VERIFICATION_JSON_SCHEMA,
-            temperature: 0.0,
-          }
-        })
-      });
-
-      clearTimeout(timeoutId);
-      if (signal) {
-        signal.removeEventListener('abort', handleUserAbort);
-      }
-
-      if (!response.ok) {
-        console.warn(`[DEBUG] Error HTTP ${response.status} en modelo ${model}`);
-        continue;
-      }
-
-      const data = await response.json();
-      const textOutput = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-
-      if (!textOutput) continue;
-
-      const parsed: SongVerificationResponse = JSON.parse(textOutput);
-
-      if (!parsed.found || !parsed.results || parsed.results.length === 0) {
-        console.log(`[DEBUG] No se encontraron resultados verificables para: "${title}"`);
-        return {
-          found: false,
-          message: parsed.message || "No se pudo verificar una versión exacta de esta canción en cancioneros oficiales.",
-          results: []
-        };
-      }
-
-      // Filtrar por MIN_CONFIDENCE y validar URLs
-      const accepted: VerifiedSongVersion[] = [];
-      const rejected: { title: string; confidence: number; reason: string }[] = [];
-
-      for (const res of parsed.results) {
-        const hasMinConfidence = typeof res.confidence === "number" && res.confidence >= MIN_CONFIDENCE;
-        
-        // Si tiene sourceUrl, verificar si es de dominio permitido
-        if (res.sourceUrl && !isAllowedSource(res.sourceUrl)) {
-          // Descartar URL sospechosa pero mantener la fuente textual si tiene alta confianza
-          res.sourceUrl = undefined;
-        }
-
-        if (hasMinConfidence) {
-          accepted.push(res);
-        } else {
-          rejected.push({
-            title: `${res.title} - ${res.author}`,
-            confidence: res.confidence,
-            reason: res.reason || "Confianza por debajo del umbral mínimo (0.80)"
-          });
-        }
-      }
-
-      if (rejected.length > 0) {
-        console.log(`[DEBUG] REJECTED RESULTS:`, rejected);
-      }
-
-      const deduplicated = deduplicateResults(accepted);
-      const ranked = rankResults(deduplicated);
-
-      console.log(`[DEBUG] SOURCES FOUND: ${ranked.length} versiones verificadas`);
-      ranked.forEach(r => {
-        console.log(`[DEBUG] NORMALIZED: "${r.title}" | Artist: "${r.author}" | Conf: ${r.confidence} | Source: ${r.source}`);
-      });
-
-      if (ranked.length === 0) {
-        return {
-          found: false,
-          message: "Los resultados encontrados no alcanzaron el umbral mínimo de verificación.",
-          results: []
-        };
-      }
-
-      return {
-        found: true,
-        results: ranked
-      };
-    } catch (err: any) {
-      if (err.name === "AbortError" || signal?.aborted) {
-        throw err;
-      }
-      console.warn(`[DEBUG] Intento fallido en ${model}:`, err.message);
-    }
-  }
-
-  throw new Error("No se pudo contactar el servicio de verificación. Intenta nuevamente.");
+  return {
+    found: false,
+    message: "La verificación directa desde el navegador fue deshabilitada por seguridad; utiliza el buscador oficial.",
+    results: []
+  };
 }

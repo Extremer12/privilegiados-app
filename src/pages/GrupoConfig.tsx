@@ -81,7 +81,7 @@ const GrupoConfig = () => {
   // Approve mutation
   const approveMutation = useMutation({
     mutationFn: (req: GroupJoinRequest) =>
-      approveRequest(req.id, req.group_id, req.user_id, user!.id),
+      approveRequest(req.id, req.group_id, req.user_id, "miembro"),
     onSuccess: () => {
       toast.success("Solicitud aprobada");
       queryClient.invalidateQueries({ queryKey: ["pendingRequests", id] });

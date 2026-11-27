@@ -63,10 +63,10 @@ export function usePushNotifications() {
   };
 
   const registerServiceWorker = async () => {
-    const registration = await navigator.serviceWorker.register('/sw-push.js', {
-      scope: '/'
-    });
-    return registration;
+    if ('serviceWorker' in navigator) {
+      return await navigator.serviceWorker.ready;
+    }
+    return null;
   };
 
   const subscribe = useCallback(async () => {

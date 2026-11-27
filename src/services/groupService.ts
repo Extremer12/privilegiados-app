@@ -466,6 +466,9 @@ export async function deleteUserAccount(userId: string): Promise<void> {
     await db.from("theory_progress").delete().eq("user_id", userId);
     await db.from("user_roles").delete().eq("user_id", userId);
     await db.from("profiles").delete().eq("id", userId);
+
+    // Invocar RPC seguro para borrar de auth.users
+    await db.rpc("delete_user_completely", { user_id_to_delete: userId });
   } catch (deleteErr) {
     console.warn("Error eliminando registros del usuario:", deleteErr);
   }

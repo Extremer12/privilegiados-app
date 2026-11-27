@@ -24,7 +24,7 @@ const ManageSong = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { activeGroup, isGroupAdmin, isGroupLeader } = useGroup();
+  const { activeGroup, isGroupAdmin, isGroupLeader, refetchGroups } = useGroup();
   const { isAdmin, isLeader, isModerator } = useUserRole();
   const queryClient = useQueryClient();
   
@@ -280,7 +280,9 @@ const ManageSong = () => {
         title: formData.title.trim() || "Canción",
         author: formData.author.trim() || undefined,
         lyrics: contentToEnhance,
+        groupId: activeGroup?.id,
       });
+      refetchGroups();
 
       if (!result.found && !result.lyrics && !result.chords) {
         toast.warning("No se pudieron generar los acordes automáticamente", {

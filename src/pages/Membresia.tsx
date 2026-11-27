@@ -33,6 +33,7 @@ import {
   createMercadoPagoPreference,
   verifyAndActivatePayment,
   fetchGroupPayments,
+  isAndroidTWA,
 } from "@/services/mercadoPagoService";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
@@ -48,6 +49,7 @@ export default function Membresia() {
   const [selectedPlan, setSelectedPlan] = useState<"monthly" | "quarterly" | "annual">("quarterly");
   const [processingPlan, setProcessingPlan] = useState<string | null>(null);
   const [verifying, setVerifying] = useState(false);
+  const isPlayApp = isAndroidTWA();
 
   // Fetch payment history
   const { data: payments = [], refetch: refetchPayments } = useQuery({
@@ -61,42 +63,57 @@ export default function Membresia() {
     const status = searchParams.get("status") || searchParams.get("collection_status");
     const paymentId = searchParams.get("payment_id") || searchParams.get("collection_id");
     const preferenceId = searchParams.get("preference_id");
-    const planParam = (searchParams.get("plan") as any) || "monthly";
 
     if ((status === "success" || status === "approved") && activeGroup && user) {
+      if (!paymentId || !/^\d+$/.test(paymentId)) {
+        toast.info("Pago en verificación", {
+          description: "Estamos aguardando la confirmación oficial de Mercado Pago.",
+        });
+        setSearchParams({});
+        return;
+      }
+
       setVerifying(true);
       verifyAndActivatePayment({
-        paymentId: paymentId || `manual-${Date.now()}`,
+        paymentId,
         preferenceId: preferenceId || undefined,
         groupId: activeGroup.id,
-        userId: user.id,
-        planId: planParam,
       })
-        .then(() => {
-          toast.success("¡Pago procesado con éxito!", {
-            description: "La membresía de tu grupo ha sido activada.",
-          });
-          refetchGroups();
-          refetchPayments();
-          // Clean search params
+        .then((res) => {
+          if (res.success) {
+            toast.success("¡Pago procesado con éxito!", {
+              description: "La membresía de tu grupo ha sido activada.",
+            });
+            refetchGroups();
+            refetchPayments();
+          } else {
+            toast.info("Estado del pago", {
+              description: res.message || "El pago aún se encuentra en proceso.",
+            });
+          }
           setSearchParams({});
         })
         .catch((err) => {
           console.error(err);
-          toast.error("Hubo un detalle al registrar el pago", {
-            description: "Si el cobro se realizó, la activación se completará automáticamente.",
+          toast.error("No se pudo confirmar el pago", {
+            description: "Si el cobro se realizó, la activación se completará automáticamente mediante webhook.",
           });
         })
         .finally(() => {
           setVerifying(false);
         });
+    } else if (status === "pending" || status === "in_process") {
+      toast.info("Pago pendiente de acreditación", {
+        description: "La membresía se activará automáticamente cuando se acredite el pago.",
+      });
+      setSearchParams({});
     } else if (status === "failure" || status === "rejected") {
       toast.error("El pago no se completó", {
         description: "Puedes intentar nuevamente con otro medio de pago.",
       });
       setSearchParams({});
     }
-  }, [searchParams, activeGroup, user]);
+  }, [searchParams, activeGroup, user, refetchGroups, refetchPayments, setSearchParams]);
 
   const handleCheckout = async (plan: MembershipPlan) => {
     if (!activeGroup || !user) {
@@ -106,6 +123,13 @@ export default function Membresia() {
 
     if (!subscription.canManage) {
       toast.error("Solo los administradores del grupo pueden gestionar los pagos.");
+      return;
+    }
+
+    if (isPlayApp) {
+      toast.info("Suscripción con Google Play", {
+        description: "La integración nativa con Google Play Billing estará disponible para finalizar el pago desde Android.",
+      });
       return;
     }
 
@@ -363,6 +387,11 @@ export default function Membresia() {
                       <>
                         <CreditCard className="w-4 h-4" />
                         Renovar {plan.name}
+                      </>
+                    ) : isPlayApp ? (
+                      <>
+                        <CreditCard className="w-4 h-4" />
+                        Suscribirse con Google Play
                       </>
                     ) : (
                       <>

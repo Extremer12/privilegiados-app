@@ -193,9 +193,35 @@ const SongDetail = () => {
   const rawContent = song?.chords || song?.lyrics || "";
   const transposedChords = rawContent ? transposeChords(rawContent, transposeSteps) : "";
 
-  // Content Renderer with robust scaling and no clipping
+  // Safe JSX Content Renderer (prevents XSS — no dangerouslySetInnerHTML)
+  const renderHighlightedChords = (line: string, notation: ChordNotation) => {
+    const regex = notation === "latin" ? CHORD_REGEX_LATIN : CHORD_REGEX_ANGLO;
+    const globalRegex = new RegExp(regex.source, regex.flags);
+    const parts: (string | JSX.Element)[] = [];
+    let lastIndex = 0;
+    let match: RegExpExecArray | null;
+
+    while ((match = globalRegex.exec(line)) !== null) {
+      if (match.index > lastIndex) {
+        parts.push(line.slice(lastIndex, match.index));
+      }
+      parts.push(
+        <span key={match.index} className="text-secondary font-black font-mono tracking-wider">
+          {match[1]}
+        </span>
+      );
+      lastIndex = match.index + match[0].length;
+    }
+
+    if (lastIndex < line.length) {
+      parts.push(line.slice(lastIndex));
+    }
+
+    return parts.length > 0 ? parts : line;
+  };
+
   const renderSongContent = (rawText: string | null) => {
-    if (!rawText) return "";
+    if (!rawText) return null;
 
     let textToRender = rawText;
 
@@ -206,36 +232,40 @@ const SongDetail = () => {
     }
 
     const lines = textToRender.split("\n");
-    const parsedLines = lines.map((line) => {
+    return lines.map((line, index) => {
       const trimmed = line.trim();
-      if (trimmed.length === 0) return `<div class="h-3 sm:h-4"></div>`;
+      if (trimmed.length === 0) {
+        return <div key={index} className="h-3 sm:h-4" />;
+      }
 
       // Section tag like [Verso 1], [Coro], [Puente], etc.
       if (/^\[.*\]$/.test(trimmed)) {
-        return `<div class="mt-4 mb-2"><span class="inline-block px-3 py-1 rounded-xl bg-purple-500/15 text-purple-600 dark:text-purple-300 border border-purple-500/20 text-xs font-black uppercase tracking-wider font-sans select-none">${trimmed}</span></div>`;
+        return (
+          <div key={index} className="mt-4 mb-2">
+            <span className="inline-block px-3 py-1 rounded-xl bg-purple-500/15 text-purple-600 dark:text-purple-300 border border-purple-500/20 text-xs font-black uppercase tracking-wider font-sans select-none">
+              {trimmed}
+            </span>
+          </div>
+        );
       }
 
       if (viewMode === "chords" && isChordLine(line)) {
-        // Highlight Anglo or Latin chords
-        let replaced = line;
-        if (chordNotation === "latin") {
-          replaced = line.replace(
-            CHORD_REGEX_LATIN,
-            `<span class="text-secondary font-black font-mono tracking-wider">$1</span>`
-          );
-        } else {
-          replaced = line.replace(
-            CHORD_REGEX_ANGLO,
-            `<span class="text-secondary font-black font-mono tracking-wider">$1</span>`
-          );
-        }
-        return `<div class="font-mono text-secondary font-bold leading-normal whitespace-pre select-text min-h-[1.25em]">${replaced}</div>`;
+        return (
+          <div
+            key={index}
+            className="font-mono text-secondary font-bold leading-normal whitespace-pre select-text min-h-[1.25em]"
+          >
+            {renderHighlightedChords(line, chordNotation)}
+          </div>
+        );
       }
 
-      return `<div class="text-foreground font-sans leading-relaxed py-0.5 select-text break-words">${line}</div>`;
+      return (
+        <div key={index} className="text-foreground font-sans leading-relaxed py-0.5 select-text break-words">
+          {line}
+        </div>
+      );
     });
-
-    return parsedLines.join("");
   };
 
   const increaseFontSize = () => setFontSize((prev) => Math.min(prev + 2, 32));
@@ -570,8 +600,9 @@ const SongDetail = () => {
                 <div
                   className="select-text text-foreground w-full font-mono transition-all"
                   style={{ fontSize: `${fontSize}px` }}
-                  dangerouslySetInnerHTML={{ __html: renderSongContent(transposedChords || song.lyrics) }}
-                />
+                >
+                  {renderSongContent(transposedChords || song.lyrics)}
+                </div>
               </div>
             </div>
           )}

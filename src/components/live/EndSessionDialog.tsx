@@ -76,7 +76,7 @@ export const EndSessionDialog = ({
   }, [isOpen, setlistSongs, sessionId]);
 
   const fetchConfirmedParticipants = async () => {
-    const { data } = await import("@/integrations/supabase/client").then(m => m.supabase)
+    const { data } = await supabase
       .from('live_session_participants')
       .select('user_id, role_in_service, profiles(full_name)')
       .eq('session_id', sessionId)

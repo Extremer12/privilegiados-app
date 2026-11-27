@@ -35,6 +35,9 @@ const GrupoConfig = lazy(() => import("./pages/GrupoConfig"));
 const EnVivoEspectador = lazy(() => import("./pages/EnVivoEspectador"));
 const TeoriaMusical = lazy(() => import("./pages/TeoriaMusical"));
 const Membresia = lazy(() => import("./pages/Membresia"));
+const Privacidad = lazy(() => import("./pages/Privacidad"));
+const Terminos = lazy(() => import("./pages/Terminos"));
+const EliminarCuenta = lazy(() => import("./pages/EliminarCuenta"));
 
 // Optimized QueryClient
 const queryClient = new QueryClient({
@@ -101,6 +104,9 @@ const App = () => {
                       <Route path="/auth" element={<Auth />} />
                       <Route path="/unirse/:slug" element={<UnirseGrupo />} />
                       <Route path="/en-vivo/espectador/:id" element={<EnVivoEspectador />} />
+                      <Route path="/privacidad" element={<Privacidad />} />
+                      <Route path="/terminos" element={<Terminos />} />
+                      <Route path="/eliminar-cuenta" element={<EliminarCuenta />} />
                       {/* Layout wrapper for protected and catch-all routes */}
                       <Route element={<Layout />}>
                         {/* Protected routes */}
