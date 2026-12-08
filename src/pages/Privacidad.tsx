@@ -1,10 +1,17 @@
-import { motion } from "framer-motion";
-import { ArrowLeft, Shield, Lock, Eye, Database, Trash2, Mail, ExternalLink } from "lucide-react";
+import { ArrowLeft, Shield, Lock, Eye, Database, Trash2, Mail } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 
 export default function Privacidad() {
   const navigate = useNavigate();
+
+  const handleBack = () => {
+    if (window.history.length > 1) {
+      navigate(-1);
+    } else {
+      navigate("/");
+    }
+  };
 
   return (
     <div className="min-h-screen bg-background text-foreground py-12 px-4 sm:px-6 lg:px-8">
@@ -14,8 +21,8 @@ export default function Privacidad() {
           <Button
             variant="ghost"
             size="icon"
-            onClick={() => navigate(-1)}
-            className="rounded-xl hover:bg-white/5"
+            onClick={handleBack}
+            className="rounded-xl hover:bg-muted"
             aria-label="Volver"
           >
             <ArrowLeft className="w-5 h-5 text-muted-foreground" />
@@ -28,23 +35,23 @@ export default function Privacidad() {
               </h1>
             </div>
             <p className="text-xs text-muted-foreground mt-1">
-              Última actualización: 27 de Noviembre de 2026 • Privilegiados App
+              Última actualización: 7 de Diciembre de 2026 • Privilegiados App
             </p>
           </div>
         </div>
 
         {/* Content */}
-        <div className="space-y-6 text-sm text-neutral-300 leading-relaxed">
-          <section className="space-y-3 bg-card/40 p-5 rounded-2xl border border-border/40">
+        <div className="space-y-6 text-sm text-muted-foreground leading-relaxed">
+          <section className="space-y-3 bg-card p-5 rounded-2xl border border-border shadow-sm">
             <h2 className="text-base font-bold text-foreground flex items-center gap-2">
               <Eye className="w-4 h-4 text-secondary" /> 1. Información General
             </h2>
             <p>
-              En <strong>Privilegiados App</strong> («nosotros», «nuestra plataforma»), accesible desde{" "}
+              En <strong className="text-foreground">Privilegiados App</strong> («nosotros», «nuestra plataforma»), accesible desde{" "}
               <a href="https://privilegiados.vercel.app" className="text-secondary underline">
                 privilegiados.vercel.app
               </a>{" "}
-              y nuestra aplicación móvil, la privacidad y seguridad de los datos de nuestros usuarios, líderes musicales y
+              y nuestra aplicación móvil para Android, la privacidad y seguridad de los datos de nuestros usuarios, líderes musicales y
               congregaciones es nuestra máxima prioridad.
             </p>
             <p>
@@ -53,40 +60,40 @@ export default function Privacidad() {
             </p>
           </section>
 
-          <section className="space-y-3 bg-card/40 p-5 rounded-2xl border border-border/40">
+          <section className="space-y-3 bg-card p-5 rounded-2xl border border-border shadow-sm">
             <h2 className="text-base font-bold text-foreground flex items-center gap-2">
               <Database className="w-4 h-4 text-secondary" /> 2. Datos que Recopilamos
             </h2>
-            <ul className="list-disc pl-5 space-y-1.5 text-neutral-300">
+            <ul className="list-disc pl-5 space-y-1.5">
               <li>
-                <strong>Información de Cuenta:</strong> Nombre completo, correo electrónico, foto de perfil (avatar) y credenciales seguras (gestionadas mediante Supabase Auth y Google OAuth).
+                <strong className="text-foreground">Información de Cuenta:</strong> Nombre completo, correo electrónico, foto de perfil (avatar) y credenciales seguras (gestionadas mediante Supabase Auth y Google OAuth).
               </li>
               <li>
-                <strong>Información de Grupos y Contenido Musical:</strong> Canciones, acordes, letras, repertorios (setlists), notas de ensayo, eventos de culto y grabaciones de audio cargadas por el equipo.
+                <strong className="text-foreground">Información de Grupos y Contenido Musical:</strong> Canciones, acordes, letras, repertorios (setlists), notas de ensayo, eventos de culto y grabaciones de audio cargadas por el equipo.
               </li>
               <li>
-                <strong>Notificaciones Push:</strong> Tokens de suscripción push del navegador y dispositivo para enviar recordatorios de ensayos y repertorios aprobados.
+                <strong className="text-foreground">Notificaciones Push:</strong> Tokens de suscripción push del navegador y dispositivo para enviar recordatorios de ensayos, repertorios aprobados y actividad del grupo.
               </li>
               <li>
-                <strong>Transacciones y Membresías:</strong> Identificadores de suscripción y recibos emitidos por Google Play Billing y Mercado Pago. <em>Nunca almacenamos ni tenemos acceso a números completos de tarjetas de crédito.</em>
+                <strong className="text-foreground">Transacciones y Membresías:</strong> Identificadores de suscripción y comprobantes emitidos por nuestros procesadores autorizados. <em>Nunca almacenamos ni tenemos acceso a números completos de tarjetas de crédito o débito.</em>
               </li>
             </ul>
           </section>
 
-          <section className="space-y-3 bg-card/40 p-5 rounded-2xl border border-border/40">
+          <section className="space-y-3 bg-card p-5 rounded-2xl border border-border shadow-sm">
             <h2 className="text-base font-bold text-foreground flex items-center gap-2">
               <Lock className="w-4 h-4 text-secondary" /> 3. Uso de la Información y Seguridad
             </h2>
             <p>Utilizamos tu información exclusivamente para:</p>
-            <ul className="list-disc pl-5 space-y-1.5 text-neutral-300">
+            <ul className="list-disc pl-5 space-y-1.5">
               <li>Permitir la colaboración segura dentro de tu grupo o ministerio musical.</li>
               <li>Sincronizar repertorios y acordes en tiempo real durante los servicios en vivo.</li>
-              <li>Asistirte con inteligencia artificial en la estructuración de acordes mediante Google Gemini (procesado de forma segura en nuestros servidores, sin asociar datos personales a los modelos).</li>
-              <li>Garantizar el aislamiento multi-inquilino (Multi-Tenant RLS en PostgreSQL), impidiendo que miembros de otras iglesias accedan al contenido de tu grupo.</li>
+              <li>Asistirte con inteligencia artificial en la estructuración de acordes mediante Google Gemini (procesado de forma segura en nuestros servidores, sin asociar datos personales identificables a los modelos).</li>
+              <li>Garantizar el aislamiento multi-inquilino (Row-Level Security en PostgreSQL), impidiendo que miembros de otras congregaciones accedan al contenido privado de tu grupo.</li>
             </ul>
           </section>
 
-          <section className="space-y-3 bg-card/40 p-5 rounded-2xl border border-border/40">
+          <section className="space-y-3 bg-card p-5 rounded-2xl border border-border shadow-sm">
             <h2 className="text-base font-bold text-foreground flex items-center gap-2">
               <Trash2 className="w-4 h-4 text-secondary" /> 4. Eliminación de Datos y Cuenta
             </h2>
@@ -94,12 +101,12 @@ export default function Privacidad() {
               Respetamos tu derecho a solicitar la eliminación permanente de tus datos personales y de tu cuenta en
               cualquier momento:
             </p>
-            <ul className="list-disc pl-5 space-y-1.5 text-neutral-300">
+            <ul className="list-disc pl-5 space-y-1.5">
               <li>
-                <strong>Desde la App:</strong> Puedes acceder a <em>Mi Perfil &gt; Zona de Peligro &gt; Eliminar Cuenta</em>. La eliminación borra de inmediato tus datos de perfil, membresías y accesos.
+                <strong className="text-foreground">Desde la App:</strong> Puedes acceder a <em>Mi Perfil &gt; Zona de Peligro &gt; Eliminar mi Cuenta</em>. La eliminación borra de inmediato tus datos de perfil, membresías y accesos.
               </li>
               <li>
-                <strong>Desde la Web (Página Pública de Baja):</strong> Si desinstalaste la aplicación o deseas solicitar la baja vía web, visita{" "}
+                <strong className="text-foreground">Desde la Web (Página Pública de Baja):</strong> Si desinstalaste la aplicación o deseas solicitar la baja vía web, visita{" "}
                 <Link to="/eliminar-cuenta" className="text-secondary underline font-semibold">
                   privilegiados.vercel.app/eliminar-cuenta
                 </Link>.
@@ -107,13 +114,16 @@ export default function Privacidad() {
             </ul>
           </section>
 
-          <section className="space-y-3 bg-card/40 p-5 rounded-2xl border border-border/40">
+          <section className="space-y-3 bg-card p-5 rounded-2xl border border-border shadow-sm">
             <h2 className="text-base font-bold text-foreground flex items-center gap-2">
               <Mail className="w-4 h-4 text-secondary" /> 5. Contacto y Soporte
             </h2>
             <p>
-              Si tienes preguntas sobre nuestra política de privacidad o el tratamiento de tus datos, puedes escribirnos a
-              nuestro equipo de soporte a través de la sección de soporte en la app o a nuestro correo oficial.
+              Si tienes preguntas sobre esta Política de Privacidad, solicitudes de acceso/rectificación de datos o soporte técnico, escríbenos a nuestro correo oficial:{" "}
+              <a href="mailto:info@privilegiados.app" className="text-secondary underline font-semibold">
+                info@privilegiados.app
+              </a>
+              .
             </p>
           </section>
         </div>

@@ -1,11 +1,9 @@
-// Push notification service worker
+// Push notification service worker (imported by Workbox sw.js)
 self.addEventListener('push', function(event) {
-  console.log('[SW] Push received:', event);
-  
   let data = {
-    title: 'Generación Privilegiada',
+    title: 'Privilegiados App',
     body: 'Nueva notificación',
-    icon: '/logo.jpg',
+    icon: '/pwa-192x192.png',
     url: '/'
   };
 
@@ -19,8 +17,8 @@ self.addEventListener('push', function(event) {
 
   const options = {
     body: data.body,
-    icon: data.icon || '/logo.jpg',
-    badge: '/logo.jpg',
+    icon: data.icon || '/pwa-192x192.png',
+    badge: '/pwa-192x192.png',
     vibrate: [100, 50, 100],
     data: {
       url: data.url || '/',
@@ -39,7 +37,6 @@ self.addEventListener('push', function(event) {
 });
 
 self.addEventListener('notificationclick', function(event) {
-  console.log('[SW] Notification clicked:', event);
   event.notification.close();
 
   if (event.action === 'close') {
@@ -50,7 +47,6 @@ self.addEventListener('notificationclick', function(event) {
 
   event.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function(windowClients) {
-      // Check if there's already a window open
       for (let i = 0; i < windowClients.length; i++) {
         const client = windowClients[i];
         if (client.url.includes(self.location.origin) && 'focus' in client) {
@@ -58,7 +54,6 @@ self.addEventListener('notificationclick', function(event) {
           return client.focus();
         }
       }
-      // Open a new window
       if (clients.openWindow) {
         return clients.openWindow(urlToOpen);
       }
@@ -66,19 +61,6 @@ self.addEventListener('notificationclick', function(event) {
   );
 });
 
-self.addEventListener('pushsubscriptionchange', function(event) {
-  console.log('[SW] Push subscription changed');
-  // Handle subscription change - user should re-subscribe
-});
-
-// Install event
-self.addEventListener('install', function(event) {
-  console.log('[SW Push] Installing...');
-  self.skipWaiting();
-});
-
-// Activate event
-self.addEventListener('activate', function(event) {
-  console.log('[SW Push] Activating...');
-  event.waitUntil(clients.claim());
+self.addEventListener('pushsubscriptionchange', function() {
+  // User will re-subscribe on next app visit via usePushNotifications
 });

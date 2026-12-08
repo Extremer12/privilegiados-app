@@ -30,6 +30,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useUserRole } from '@/hooks/useUserRole';
 import { useGroup } from '@/hooks/useGroupContext';
 import { supabase } from '@/integrations/supabase/client';
+import type { Json } from '@/integrations/supabase/types';
 import { toast } from 'sonner';
 import {
   AlertDialog,
@@ -153,7 +154,7 @@ const RepertorioDetalle = () => {
           service_director: editForm.service_director || null,
           preacher: editForm.preacher || null,
           status: editForm.status,
-          sections_config: sections,
+          sections_config: sections as unknown as Json,
         })
         .eq('id', setlist!.id);
 
@@ -282,7 +283,7 @@ const RepertorioDetalle = () => {
     mutationFn: async (newSections: SectionConfig[]) => {
       const { error } = await supabase
         .from('setlists')
-        .update({ sections_config: newSections })
+        .update({ sections_config: newSections as unknown as Json })
         .eq('id', id!);
 
       if (error) throw error;

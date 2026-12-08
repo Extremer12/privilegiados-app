@@ -127,9 +127,6 @@ export default function Membresia() {
     }
 
     if (isPlayApp) {
-      toast.info("Suscripción con Google Play", {
-        description: "La integración nativa con Google Play Billing estará disponible para finalizar el pago desde Android.",
-      });
       return;
     }
 
@@ -164,7 +161,7 @@ export default function Membresia() {
       <div className="flex items-center justify-between mb-6 pb-4 border-b border-border">
         <Button
           variant="ghost"
-          onClick={() => navigate(-1)}
+          onClick={() => (window.history.length > 1 ? navigate(-1) : navigate("/"))}
           className="text-muted-foreground hover:text-foreground hover:bg-muted rounded-xl transition-all h-10 px-4 font-semibold text-sm gap-2"
         >
           <ArrowLeft className="w-4 h-4" />
@@ -364,43 +361,40 @@ export default function Membresia() {
                   </div>
                 </div>
 
-                {/* Action Button */}
-                <div className="pt-6 mt-4">
-                  <Button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleCheckout(plan);
-                    }}
-                    disabled={processingPlan === plan.id || !subscription.canManage}
-                    className={`w-full h-12 rounded-xl font-bold text-xs sm:text-sm gap-2 shadow-sm transition-all ${
-                      isSelected
-                        ? "bg-primary text-primary-foreground hover:bg-primary/90"
-                        : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
-                    }`}
-                  >
-                    {processingPlan === plan.id ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        Generando Pago...
-                      </>
-                    ) : isCurrentActive ? (
-                      <>
-                        <CreditCard className="w-4 h-4" />
-                        Renovar {plan.name}
-                      </>
-                    ) : isPlayApp ? (
-                      <>
-                        <CreditCard className="w-4 h-4" />
-                        Suscribirse con Google Play
-                      </>
-                    ) : (
-                      <>
-                        <CreditCard className="w-4 h-4" />
-                        Pagar con Mercado Pago
-                      </>
-                    )}
-                  </Button>
-                </div>
+                {/* Action Button (Hidden in Android TWA to comply with Google Play Payments Policy) */}
+                {!isPlayApp && (
+                  <div className="pt-6 mt-4">
+                    <Button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleCheckout(plan);
+                      }}
+                      disabled={processingPlan === plan.id || !subscription.canManage}
+                      className={`w-full h-12 rounded-xl font-bold text-xs sm:text-sm gap-2 shadow-sm transition-all ${
+                        isSelected
+                          ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                          : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
+                      }`}
+                    >
+                      {processingPlan === plan.id ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          Generando Pago...
+                        </>
+                      ) : isCurrentActive ? (
+                        <>
+                          <CreditCard className="w-4 h-4" />
+                          Renovar {plan.name}
+                        </>
+                      ) : (
+                        <>
+                          <CreditCard className="w-4 h-4" />
+                          Pagar con Mercado Pago
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                )}
               </Card>
             );
           })}
@@ -445,23 +439,37 @@ export default function Membresia() {
           </div>
         </div>
 
-        {/* Security & Payment Methods Badge */}
-        <div className="p-4 rounded-2xl bg-muted/40 border border-border flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-blue-500/10 text-blue-500 shrink-0">
+        {/* Security & Payment Methods Badge (Web only) */}
+        {isPlayApp ? (
+          <div className="p-4 rounded-2xl bg-muted/40 border border-border flex items-center gap-3">
+            <div className="p-2.5 rounded-xl bg-primary/10 text-primary shrink-0">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-xs font-bold text-foreground">Pagos Seguros y Procesados por Mercado Pago</p>
+              <p className="text-xs font-bold text-foreground">Información del Plan del Grupo</p>
               <p className="text-[11px] text-muted-foreground">
-                Acepta Tarjeta de Débito/Crédito, Dinero en cuenta de Mercado Pago, Rapipago, Pago Fácil y Transferencias.
+                Aquí puedes consultar el estado de tu membresía y el consumo diario de IA. La gestión administrativa del plan se realiza por el administrador de la cuenta.
               </p>
             </div>
           </div>
-          <Badge variant="outline" className="text-xs font-semibold text-muted-foreground border-border px-3 py-1">
-            Garantía 100% Segura
-          </Badge>
-        </div>
+        ) : (
+          <div className="p-4 rounded-2xl bg-muted/40 border border-border flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+            <div className="flex items-center gap-3">
+              <div className="p-2.5 rounded-xl bg-blue-500/10 text-blue-500 shrink-0">
+                <ShieldCheck className="w-5 h-5" />
+              </div>
+              <div>
+                <p className="text-xs font-bold text-foreground">Pagos Seguros y Procesados por Mercado Pago</p>
+                <p className="text-[11px] text-muted-foreground">
+                  Acepta Tarjeta de Débito/Crédito, Dinero en cuenta de Mercado Pago, Rapipago, Pago Fácil y Transferencias.
+                </p>
+              </div>
+            </div>
+            <Badge variant="outline" className="text-xs font-semibold text-muted-foreground border-border px-3 py-1">
+              Garantía 100% Segura
+            </Badge>
+          </div>
+        )}
       </div>
 
       {/* Payment History Section */}

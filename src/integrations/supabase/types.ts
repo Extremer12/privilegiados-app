@@ -1,4 +1,4 @@
-export type Json =
+﻿export type Json =
   | string
   | number
   | boolean
@@ -10,26 +10,79 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.18"
+  }
+  graphql_public: {
+    Tables: {
+      [_ in never]: never
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      graphql: {
+        Args: {
+          extensions?: Json
+          operationName?: string
+          query?: string
+          variables?: Json
+        }
+        Returns: Json
+      }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
   }
   public: {
     Tables: {
+      account_deletion_requests: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          reason: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          reason?: string | null
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          reason?: string | null
+          status?: string
+        }
+        Relationships: []
+      }
       announcements: {
         Row: {
           content: string
           created_at: string | null
           created_by: string
           expires_at: string | null
+          group_id: string | null
           id: string
           is_active: boolean | null
           priority: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           created_at?: string | null
           created_by: string
           expires_at?: string | null
+          group_id?: string | null
           id?: string
           is_active?: boolean | null
           priority?: string
@@ -40,18 +93,28 @@ export type Database = {
           created_at?: string | null
           created_by?: string
           expires_at?: string | null
+          group_id?: string | null
           id?: string
           is_active?: boolean | null
           priority?: string
           title?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "announcements_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "music_groups"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       app_settings: {
         Row: {
           key: string
           value: string
         }
+        ComputedFields: never
         Insert: {
           key: string
           value: string
@@ -69,15 +132,18 @@ export type Database = {
           created_at: string | null
           file_type: string | null
           file_url: string | null
+          group_id: string | null
           id: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           author_id: string
           content: string
           created_at?: string | null
           file_type?: string | null
           file_url?: string | null
+          group_id?: string | null
           id?: string
           updated_at?: string | null
         }
@@ -87,10 +153,19 @@ export type Database = {
           created_at?: string | null
           file_type?: string | null
           file_url?: string | null
+          group_id?: string | null
           id?: string
           updated_at?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "chat_messages_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "music_groups"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       events: {
         Row: {
@@ -99,17 +174,20 @@ export type Database = {
           description: string | null
           event_date: string
           event_type: Database["public"]["Enums"]["event_type"] | null
+          group_id: string | null
           id: string
           location: string | null
           songs_to_practice: string[] | null
           title: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           created_by?: string | null
           description?: string | null
           event_date: string
           event_type?: Database["public"]["Enums"]["event_type"] | null
+          group_id?: string | null
           id?: string
           location?: string | null
           songs_to_practice?: string[] | null
@@ -121,12 +199,21 @@ export type Database = {
           description?: string | null
           event_date?: string
           event_type?: Database["public"]["Enums"]["event_type"] | null
+          group_id?: string | null
           id?: string
           location?: string | null
           songs_to_practice?: string[] | null
           title?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "events_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "music_groups"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       favorite_songs: {
         Row: {
@@ -135,6 +222,7 @@ export type Database = {
           song_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -157,6 +245,36 @@ export type Database = {
           },
         ]
       }
+      forum_likes: {
+        Row: {
+          created_at: string | null
+          id: string
+          post_id: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string | null
+          id?: string
+          post_id?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          post_id?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "forum_likes_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "forum_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       forum_posts: {
         Row: {
           author_id: string
@@ -165,11 +283,13 @@ export type Database = {
           created_at: string | null
           file_type: string | null
           file_url: string | null
+          group_id: string | null
           id: string
           likes: number | null
           title: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           author_id: string
           category?: string | null
@@ -177,6 +297,7 @@ export type Database = {
           created_at?: string | null
           file_type?: string | null
           file_url?: string | null
+          group_id?: string | null
           id?: string
           likes?: number | null
           title: string
@@ -189,12 +310,21 @@ export type Database = {
           created_at?: string | null
           file_type?: string | null
           file_url?: string | null
+          group_id?: string | null
           id?: string
           likes?: number | null
           title?: string
           updated_at?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "forum_posts_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "music_groups"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       forum_replies: {
         Row: {
@@ -204,6 +334,7 @@ export type Database = {
           id: string
           post_id: string
         }
+        ComputedFields: never
         Insert: {
           author_id: string
           content: string
@@ -228,6 +359,170 @@ export type Database = {
           },
         ]
       }
+      group_join_requests: {
+        Row: {
+          created_at: string | null
+          display_name: string
+          group_id: string
+          id: string
+          instrument: string | null
+          message: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string | null
+          display_name: string
+          group_id: string
+          id?: string
+          instrument?: string | null
+          message?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          display_name?: string
+          group_id?: string
+          id?: string
+          instrument?: string | null
+          message?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fk_group_join_requests_profiles"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "group_join_requests_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "music_groups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      group_members: {
+        Row: {
+          bio: string | null
+          created_at: string | null
+          display_name: string | null
+          group_id: string
+          id: string
+          instrument: string | null
+          joined_at: string | null
+          role: string
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          bio?: string | null
+          created_at?: string | null
+          display_name?: string | null
+          group_id: string
+          id?: string
+          instrument?: string | null
+          joined_at?: string | null
+          role?: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          bio?: string | null
+          created_at?: string | null
+          display_name?: string | null
+          group_id?: string
+          id?: string
+          instrument?: string | null
+          joined_at?: string | null
+          role?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fk_group_members_profiles"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "group_members_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "music_groups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      group_payments: {
+        Row: {
+          amount: number
+          created_at: string | null
+          currency: string | null
+          group_id: string
+          id: string
+          payer_email: string | null
+          payment_id: string | null
+          payment_type: string | null
+          plan: string
+          preference_id: string | null
+          status: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string | null
+          currency?: string | null
+          group_id: string
+          id?: string
+          payer_email?: string | null
+          payment_id?: string | null
+          payment_type?: string | null
+          plan: string
+          preference_id?: string | null
+          status: string
+          user_id?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string | null
+          currency?: string | null
+          group_id?: string
+          id?: string
+          payer_email?: string | null
+          payment_id?: string | null
+          payment_type?: string | null
+          plan?: string
+          preference_id?: string | null
+          status?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "group_payments_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "music_groups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       live_comments: {
         Row: {
           created_at: string | null
@@ -236,6 +531,7 @@ export type Database = {
           session_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -276,6 +572,7 @@ export type Database = {
           status: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -300,6 +597,13 @@ export type Database = {
             referencedRelation: "live_sessions"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "live_session_participants_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
         ]
       }
       live_sessions: {
@@ -314,6 +618,7 @@ export type Database = {
           setlist_id: string
           started_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           created_by: string
@@ -353,6 +658,61 @@ export type Database = {
           },
         ]
       }
+      music_groups: {
+        Row: {
+          ai_requests_reset_at: string | null
+          ai_requests_today: number | null
+          created_at: string | null
+          created_by: string | null
+          description: string | null
+          id: string
+          is_public: boolean | null
+          logo_url: string | null
+          name: string
+          slug: string
+          subscription_ends_at: string | null
+          subscription_plan: string | null
+          subscription_status: string | null
+          trial_ends_at: string | null
+          updated_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          ai_requests_reset_at?: string | null
+          ai_requests_today?: number | null
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          is_public?: boolean | null
+          logo_url?: string | null
+          name: string
+          slug: string
+          subscription_ends_at?: string | null
+          subscription_plan?: string | null
+          subscription_status?: string | null
+          trial_ends_at?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          ai_requests_reset_at?: string | null
+          ai_requests_today?: number | null
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          is_public?: boolean | null
+          logo_url?: string | null
+          name?: string
+          slug?: string
+          subscription_ends_at?: string | null
+          subscription_plan?: string | null
+          subscription_status?: string | null
+          trial_ends_at?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       notification_logs: {
         Row: {
           body: string
@@ -363,6 +723,7 @@ export type Database = {
           title: string
           type: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           data?: Json | null
@@ -390,17 +751,16 @@ export type Database = {
           created_at: string | null
           full_name: string
           id: string
-          instrument: string | null
           role: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           bio?: string | null
           created_at?: string | null
           full_name: string
           id: string
-          instrument?: string | null
           role?: string | null
           updated_at?: string | null
         }
@@ -410,7 +770,6 @@ export type Database = {
           created_at?: string | null
           full_name?: string
           id?: string
-          instrument?: string | null
           role?: string | null
           updated_at?: string | null
         }
@@ -426,6 +785,7 @@ export type Database = {
           updated_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           auth: string
           created_at?: string | null
@@ -455,6 +815,7 @@ export type Database = {
           service_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           comment?: string | null
           created_at?: string | null
@@ -479,6 +840,13 @@ export type Database = {
             referencedRelation: "setlists"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "service_feedback_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
         ]
       }
       service_participants: {
@@ -490,6 +858,7 @@ export type Database = {
           service_report_id: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -514,6 +883,13 @@ export type Database = {
             referencedRelation: "service_reports"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "service_participants_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
         ]
       }
       service_ratings: {
@@ -525,6 +901,7 @@ export type Database = {
           service_report_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           comment?: string | null
           created_at?: string | null
@@ -556,18 +933,19 @@ export type Database = {
           attendance_count: number | null
           created_at: string | null
           duration_minutes: number | null
-          finalized_by: string
+          finalized_by: string | null
           id: string
           live_session_id: string | null
           notes: string | null
           service_date: string
           setlist_id: string
         }
+        ComputedFields: never
         Insert: {
           attendance_count?: number | null
           created_at?: string | null
           duration_minutes?: number | null
-          finalized_by: string
+          finalized_by?: string | null
           id?: string
           live_session_id?: string | null
           notes?: string | null
@@ -578,7 +956,7 @@ export type Database = {
           attendance_count?: number | null
           created_at?: string | null
           duration_minutes?: number | null
-          finalized_by?: string
+          finalized_by?: string | null
           id?: string
           live_session_id?: string | null
           notes?: string | null
@@ -612,6 +990,7 @@ export type Database = {
           song_id: string
           was_improvised: boolean | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -656,6 +1035,7 @@ export type Database = {
           setlist_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -701,6 +1081,7 @@ export type Database = {
           song_id: string
           special_instructions: string | null
         }
+        ComputedFields: never
         Insert: {
           assigned_to?: string | null
           created_at?: string | null
@@ -746,6 +1127,7 @@ export type Database = {
           created_by: string
           description: string | null
           event_id: string | null
+          group_id: string | null
           id: string
           preacher: string | null
           sections_config: Json | null
@@ -756,11 +1138,13 @@ export type Database = {
           title: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           created_by: string
           description?: string | null
           event_id?: string | null
+          group_id?: string | null
           id?: string
           preacher?: string | null
           sections_config?: Json | null
@@ -776,6 +1160,7 @@ export type Database = {
           created_by?: string
           description?: string | null
           event_id?: string | null
+          group_id?: string | null
           id?: string
           preacher?: string | null
           sections_config?: Json | null
@@ -794,6 +1179,13 @@ export type Database = {
             referencedRelation: "events"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "setlists_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "music_groups"
+            referencedColumns: ["id"]
+          },
         ]
       }
       song_comments: {
@@ -804,6 +1196,7 @@ export type Database = {
           song_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           created_at?: string | null
@@ -836,6 +1229,7 @@ export type Database = {
           chords: string | null
           created_at: string | null
           created_by: string | null
+          group_id: string | null
           id: string
           lyrics: string | null
           status: string | null
@@ -843,6 +1237,7 @@ export type Database = {
           updated_at: string | null
           youtube_url: string | null
         }
+        ComputedFields: never
         Insert: {
           audio_url?: string | null
           author?: string | null
@@ -850,6 +1245,7 @@ export type Database = {
           chords?: string | null
           created_at?: string | null
           created_by?: string | null
+          group_id?: string | null
           id?: string
           lyrics?: string | null
           status?: string | null
@@ -864,6 +1260,7 @@ export type Database = {
           chords?: string | null
           created_at?: string | null
           created_by?: string | null
+          group_id?: string | null
           id?: string
           lyrics?: string | null
           status?: string | null
@@ -871,7 +1268,193 @@ export type Database = {
           updated_at?: string | null
           youtube_url?: string | null
         }
+        Relationships: [
+          {
+            foreignKeyName: "songs_created_by_profile_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "songs_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "music_groups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      theory_categories: {
+        Row: {
+          color_gradient: string
+          created_at: string | null
+          description: string | null
+          icon: string
+          id: string
+          name: string
+          slug: string
+          sort_order: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          color_gradient?: string
+          created_at?: string | null
+          description?: string | null
+          icon?: string
+          id?: string
+          name: string
+          slug: string
+          sort_order?: number | null
+        }
+        Update: {
+          color_gradient?: string
+          created_at?: string | null
+          description?: string | null
+          icon?: string
+          id?: string
+          name?: string
+          slug?: string
+          sort_order?: number | null
+        }
         Relationships: []
+      }
+      theory_completions: {
+        Row: {
+          completed_at: string
+          id: string
+          resource_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          completed_at?: string
+          id?: string
+          resource_id: string
+          user_id: string
+        }
+        Update: {
+          completed_at?: string
+          id?: string
+          resource_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "theory_completions_resource_id_fkey"
+            columns: ["resource_id"]
+            isOneToOne: false
+            referencedRelation: "theory_resources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      theory_favorites: {
+        Row: {
+          created_at: string | null
+          id: string
+          resource_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string | null
+          id?: string
+          resource_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          resource_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "theory_favorites_resource_id_fkey"
+            columns: ["resource_id"]
+            isOneToOne: false
+            referencedRelation: "theory_resources"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "theory_favorites_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      theory_resources: {
+        Row: {
+          article_body: string | null
+          category_id: string | null
+          content_type: string
+          created_at: string | null
+          created_by: string | null
+          description: string | null
+          duration_minutes: number | null
+          file_name: string | null
+          file_url: string | null
+          id: string
+          instrument: string | null
+          target_level: string | null
+          title: string
+          updated_at: string | null
+          youtube_url: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          article_body?: string | null
+          category_id?: string | null
+          content_type?: string
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          duration_minutes?: number | null
+          file_name?: string | null
+          file_url?: string | null
+          id?: string
+          instrument?: string | null
+          target_level?: string | null
+          title: string
+          updated_at?: string | null
+          youtube_url?: string | null
+        }
+        Update: {
+          article_body?: string | null
+          category_id?: string | null
+          content_type?: string
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          duration_minutes?: number | null
+          file_name?: string | null
+          file_url?: string | null
+          id?: string
+          instrument?: string | null
+          target_level?: string | null
+          title?: string
+          updated_at?: string | null
+          youtube_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "theory_resources_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "theory_categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "theory_resources_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {
@@ -879,6 +1462,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -896,10 +1480,31 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      activate_group_subscription: {
+        Args: {
+          p_amount: number
+          p_group_id: string
+          p_payer_email: string
+          p_payment_id: string
+          p_payment_type: string
+          p_plan: string
+          p_preference_id: string
+          p_user_id: string
+        }
+        Returns: Json
+      }
       bytea_to_text: { Args: { data: string }; Returns: string }
+      check_and_increment_group_ai_usage: {
+        Args: { p_group_id: string }
+        Returns: Json
+      }
       delete_user_completely: {
         Args: { user_id_to_delete: string }
         Returns: undefined
+      }
+      duplicate_setlist: {
+        Args: { creator_id: string; source_id: string }
+        Returns: string
       }
       has_role: {
         Args: {
@@ -981,7 +1586,7 @@ export type Database = {
         }
       }
       http_list_curlopt: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           curlopt: string
           value: string
@@ -1028,10 +1633,28 @@ export type Database = {
           isSetofReturn: false
         }
       }
-      http_reset_curlopt: { Args: never; Returns: boolean }
+      http_reset_curlopt: { Args: Record<PropertyKey, never>; Returns: boolean }
       http_set_curlopt: {
         Args: { curlopt: string; value: string }
         Returns: boolean
+      }
+      is_group_admin: {
+        Args: { _group_id: string; _user_id: string }
+        Returns: boolean
+      }
+      is_group_member: {
+        Args: { _group_id: string; _user_id: string }
+        Returns: boolean
+      }
+      is_theory_admin: { Args: { _user_id: string }; Returns: boolean }
+      swap_song_positions: {
+        Args: {
+          song_a_id: string
+          song_a_pos: number
+          song_b_id: string
+          song_b_pos: number
+        }
+        Returns: undefined
       }
       text_to_bytea: { Args: { data: string }; Returns: string }
       urlencode:
@@ -1063,7 +1686,12 @@ export type Database = {
         | "pastor"
         | "moderador"
       event_type: "ensayo" | "presentacion" | "reunion" | "servicio" | "otro"
-      song_category: "alabanza" | "adoracion" | "especial" | "otro"
+      song_category:
+        | "alabanza"
+        | "adoracion"
+        | "especial"
+        | "otro"
+        | "enganchado"
     }
     CompositeTypes: {
       http_header: {
@@ -1095,12 +1723,12 @@ export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1124,11 +1752,11 @@ export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1149,11 +1777,11 @@ export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1174,11 +1802,11 @@ export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1191,11 +1819,11 @@ export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never = never,
+    : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1205,6 +1833,9 @@ export type CompositeTypes<
     : never
 
 export const Constants = {
+  graphql_public: {
+    Enums: {},
+  },
   public: {
     Enums: {
       app_role: [
@@ -1221,7 +1852,13 @@ export const Constants = {
         "moderador",
       ],
       event_type: ["ensayo", "presentacion", "reunion", "servicio", "otro"],
-      song_category: ["alabanza", "adoracion", "especial", "otro"],
+      song_category: [
+        "alabanza",
+        "adoracion",
+        "especial",
+        "otro",
+        "enganchado",
+      ],
     },
   },
 } as const

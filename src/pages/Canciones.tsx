@@ -144,7 +144,7 @@ const Canciones = () => {
 
   const itemVariants = {
     hidden: { opacity: 0, y: 15, scale: 0.98 },
-    visible: { opacity: 1, y: 0, scale: 1, transition: { type: "spring", stiffness: 300, damping: 24 } },
+    visible: { opacity: 1, y: 0, scale: 1, transition: { type: "spring" as const, stiffness: 300, damping: 24 } },
   };
 
   const filteredSongs = useMemo(() => {

@@ -121,7 +121,7 @@ export const Navigation = () => {
   return (
     <>
       {/* HEADER BAR (Desktop & Mobile Top Slim Bar) */}
-      <header className="fixed top-0 left-0 right-0 z-30 bg-background/60 backdrop-blur-2xl border-b border-border">
+      <header className="fixed top-0 left-0 right-0 z-30 bg-background/75 backdrop-blur-2xl border-b border-border safe-top">
         <nav className="container mx-auto px-4 lg:px-8">
           <div className="flex items-center justify-between h-16 md:h-20">
             {/* Logo and Branding */}
@@ -162,7 +162,7 @@ export const Navigation = () => {
                     className={`relative z-10 text-sm font-bold transition-colors ${
                       isActive(link.path)
                         ? "text-secondary"
-                        : "text-neutral-400 group-hover:text-foreground"
+                        : "text-muted-foreground group-hover:text-foreground"
                     }`}
                   >
                     {link.name}
@@ -174,7 +174,7 @@ export const Navigation = () => {
               <Popover>
                 <PopoverTrigger asChild>
                   <button
-                    className="relative px-3 py-2 rounded-xl text-sm font-bold text-neutral-400 hover:text-foreground hover:bg-white/5 transition-colors flex items-center gap-1 cursor-pointer"
+                    className="relative px-3 py-2 rounded-xl text-sm font-bold text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors flex items-center gap-1 cursor-pointer"
                     type="button"
                   >
                     <span>Más</span>
@@ -207,14 +207,16 @@ export const Navigation = () => {
             </div>
 
             {/* Actions (Search, Notification Bell, Profile) */}
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 sm:gap-3">
+              {user && <GlobalSearch />}
               {user && (
                 <Button
                   variant="ghost"
                   size="icon"
                   onClick={toggleTheme}
-                  className="w-10 h-10 rounded-xl bg-white/5 hover:bg-secondary/15 text-neutral-400 hover:text-secondary border border-white/5 transition-all"
+                  className="w-10 h-10 rounded-xl bg-muted/40 hover:bg-secondary/15 text-muted-foreground hover:text-secondary border border-border transition-all"
                   title={theme === "dark" ? "Activar Modo Claro" : "Activar Modo Oscuro"}
+                  aria-label={theme === "dark" ? "Activar Modo Claro" : "Activar Modo Oscuro"}
                 >
                   {theme === "dark" ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
                 </Button>
@@ -253,7 +255,7 @@ export const Navigation = () => {
 
       {/* FLOATING BOTTOM NAVIGATION BAR (Mobile Only) */}
       {user && (
-        <nav className="fixed bottom-6 left-4 right-4 z-40 md:hidden bg-background/80 backdrop-blur-2xl border border-border shadow-2xl rounded-2xl px-2 py-2 flex items-center justify-around shadow-black/20 dark:shadow-black/60">
+        <nav className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-4 right-4 z-40 md:hidden bg-background/85 backdrop-blur-2xl border border-border shadow-2xl rounded-2xl px-2 py-2 flex items-center justify-around shadow-black/20 dark:shadow-black/60">
           {mainTabs.map((tab) => {
             const Icon = tab.icon;
             const active = isActive(tab.path) && !isMoreOpen;

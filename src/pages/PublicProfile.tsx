@@ -13,7 +13,7 @@ interface Profile {
   full_name: string;
   avatar_url: string | null;
   role: string | null;
-  instrument: string | null;
+  instrument?: string | null;
   bio: string | null;
   created_at: string;
 }

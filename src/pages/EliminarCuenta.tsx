@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
 import { ArrowLeft, Trash2, AlertTriangle, ShieldCheck, Mail, CheckCircle2, Loader2 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { deleteUserAccount } from "@/services/groupService";
+import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 export default function EliminarCuenta() {
@@ -13,7 +13,17 @@ export default function EliminarCuenta() {
   const [isDeleting, setIsDeleting] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [contactEmail, setContactEmail] = useState("");
+  const [reason, setReason] = useState("");
+  const [submittingManual, setSubmittingManual] = useState(false);
   const [manualSubmitted, setManualSubmitted] = useState(false);
+
+  const handleBack = () => {
+    if (window.history.length > 1) {
+      navigate(-1);
+    } else {
+      navigate("/");
+    }
+  };
 
   const handleSelfDelete = async () => {
     if (!user) return;
@@ -23,21 +33,43 @@ export default function EliminarCuenta() {
       await signOut();
       toast.success("Tu cuenta ha sido eliminada permanentemente.");
       navigate("/auth");
-    } catch (err: any) {
-      toast.error(err.message || "Error al eliminar la cuenta. Inténtalo de nuevo o contáctanos.");
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Error al eliminar la cuenta.";
+      toast.error(msg || "Error al eliminar la cuenta. Inténtalo de nuevo o contáctanos.");
     } finally {
       setIsDeleting(false);
     }
   };
 
-  const handleManualRequest = (e: React.FormEvent) => {
+  const handleManualRequest = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!contactEmail.trim() || !contactEmail.includes("@")) {
+    const cleanEmail = contactEmail.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
       toast.error("Por favor ingresa un correo electrónico válido.");
       return;
     }
-    setManualSubmitted(true);
-    toast.success("Solicitud recibida. Procesaremos la baja en un plazo máximo de 48 horas.");
+
+    setSubmittingManual(true);
+    try {
+      const { error } = await supabase
+        .from("account_deletion_requests")
+        .insert({
+          email: cleanEmail,
+          reason: reason.trim() || null,
+        });
+
+      if (error) throw error;
+
+      setManualSubmitted(true);
+      toast.success("Solicitud registrada. Procesaremos la baja en un plazo máximo de 48 horas.");
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "No se pudo enviar la solicitud.";
+      toast.error("Error al registrar solicitud", {
+        description: `${msg}. También puedes escribirnos a info@privilegiados.app`,
+      });
+    } finally {
+      setSubmittingManual(false);
+    }
   };
 
   return (
@@ -48,8 +80,8 @@ export default function EliminarCuenta() {
           <Button
             variant="ghost"
             size="icon"
-            onClick={() => navigate(-1)}
-            className="rounded-xl hover:bg-white/5"
+            onClick={handleBack}
+            className="rounded-xl hover:bg-muted"
             aria-label="Volver"
           >
             <ArrowLeft className="w-5 h-5 text-muted-foreground" />
@@ -69,20 +101,20 @@ export default function EliminarCuenta() {
 
         {/* Informative Alert */}
         <div className="bg-red-500/10 border border-red-500/20 rounded-2xl p-5 space-y-3">
-          <div className="flex items-center gap-2.5 text-red-400 font-bold text-sm">
+          <div className="flex items-center gap-2.5 text-red-500 dark:text-red-400 font-bold text-sm">
             <AlertTriangle className="w-5 h-5" />
             ¿Qué sucede al eliminar tu cuenta?
           </div>
-          <p className="text-xs text-neutral-300 leading-relaxed">
+          <p className="text-xs text-foreground/85 leading-relaxed">
             La eliminación de tu cuenta es <strong>permanente e irreversible</strong>. Se eliminará tu perfil,
-            avatar, accesos a grupos musicales, registros de asistencia y notas personales. Si eres el único administrador
+            avatar, accesos a grupos musicales, registros de asistencia, suscripciones push y notas personales. Si eres el único administrador
             de un grupo sin más miembros, el grupo y sus canciones asociadas se eliminarán para proteger tu privacidad.
           </p>
         </div>
 
         {/* CASE A: User is LOGGED IN */}
         {user ? (
-          <div className="bg-card/40 border border-border/40 rounded-2xl p-6 space-y-5">
+          <div className="bg-card border border-border rounded-2xl p-6 space-y-5 shadow-sm">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-secondary/15 flex items-center justify-center text-secondary font-bold">
                 {user.email?.charAt(0).toUpperCase()}
@@ -93,8 +125,8 @@ export default function EliminarCuenta() {
               </div>
             </div>
 
-            <div className="pt-4 border-t border-border/30 space-y-4">
-              <label className="flex items-start gap-3 cursor-pointer text-xs text-neutral-300">
+            <div className="pt-4 border-t border-border space-y-4">
+              <label className="flex items-start gap-3 cursor-pointer text-xs text-muted-foreground">
                 <input
                   type="checkbox"
                   checked={confirmed}
@@ -110,7 +142,7 @@ export default function EliminarCuenta() {
                 variant="destructive"
                 disabled={!confirmed || isDeleting}
                 onClick={handleSelfDelete}
-                className="w-full h-11 rounded-xl font-bold gap-2 bg-red-600 hover:bg-red-700"
+                className="w-full h-11 rounded-xl font-bold gap-2 bg-red-600 hover:bg-red-700 text-white"
               >
                 {isDeleting ? (
                   <>
@@ -127,32 +159,36 @@ export default function EliminarCuenta() {
         ) : (
           /* CASE B: User is NOT logged in (Web public removal request) */
           <div className="space-y-6">
-            <div className="bg-card/40 border border-border/40 rounded-2xl p-6 space-y-4">
+            <div className="bg-card border border-border rounded-2xl p-6 space-y-4 shadow-sm">
               <h2 className="text-base font-bold text-foreground flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-secondary" /> Opción 1: Desde la Aplicación
               </h2>
-              <p className="text-xs text-neutral-300 leading-relaxed">
-                Si aún tienes instalada la app en tu teléfono, puedes iniciar sesión e ir a:
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                Si aún tienes instalada la app o puedes iniciar sesión, hazlo directamente en:
               </p>
-              <div className="bg-black/30 p-3 rounded-xl border border-white/5 font-mono text-xs text-secondary">
-                Menú Más &gt; Mi Perfil &gt; Zona de Peligro &gt; Eliminar Cuenta
+              <div className="bg-muted p-3 rounded-xl border border-border font-mono text-xs text-foreground">
+                Menú Más &gt; Mi Perfil &gt; Zona de Peligro &gt; Eliminar mi Cuenta
               </div>
             </div>
 
-            <div className="bg-card/40 border border-border/40 rounded-2xl p-6 space-y-4">
+            <div className="bg-card border border-border rounded-2xl p-6 space-y-4 shadow-sm">
               <h2 className="text-base font-bold text-foreground flex items-center gap-2">
                 <Mail className="w-4 h-4 text-secondary" /> Opción 2: Solicitud vía Web (si ya desinstalaste la App)
               </h2>
-              <p className="text-xs text-neutral-300 leading-relaxed">
-                Ingresa el correo electrónico con el cual te registraste en Privilegiados App. Recibirás un correo de
-                confirmación y procederemos a borrar todos los registros asociados en un plazo máximo de 48 horas:
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                Ingresa el correo electrónico con el cual te registraste en Privilegiados App. Procesaremos la eliminación
+                definitiva de tu cuenta y datos asociados en un plazo máximo de 48 horas (también puedes escribir a{" "}
+                <a href="mailto:info@privilegiados.app" className="text-secondary underline font-semibold">
+                  info@privilegiados.app
+                </a>
+                ):
               </p>
 
               {manualSubmitted ? (
-                <div className="bg-emerald-500/10 border border-emerald-500/20 p-4 rounded-xl flex items-center gap-3 text-emerald-400 text-xs">
+                <div className="bg-emerald-500/10 border border-emerald-500/20 p-4 rounded-xl flex items-center gap-3 text-emerald-600 dark:text-emerald-400 text-xs">
                   <CheckCircle2 className="w-5 h-5 flex-shrink-0" />
                   <span>
-                    Hemos registrado tu solicitud de eliminación para <strong>{contactEmail}</strong>. Te enviaremos una notificación cuando el proceso se complete.
+                    Hemos registrado tu solicitud de eliminación para <strong>{contactEmail}</strong>. Completaremos la baja en un máximo de 48 horas.
                   </span>
                 </div>
               ) : (
@@ -165,8 +201,26 @@ export default function EliminarCuenta() {
                     required
                     className="w-full h-11 px-4 rounded-xl bg-background border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-secondary/50"
                   />
-                  <Button type="submit" className="w-full h-11 rounded-xl font-bold bg-secondary hover:bg-secondary/90 text-secondary-foreground">
-                    Enviar Solicitud de Eliminación de Datos
+                  <input
+                    type="text"
+                    value={reason}
+                    onChange={(e) => setReason(e.target.value)}
+                    placeholder="Motivo (opcional)"
+                    maxLength={250}
+                    className="w-full h-11 px-4 rounded-xl bg-background border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-secondary/50"
+                  />
+                  <Button
+                    type="submit"
+                    disabled={submittingManual}
+                    className="w-full h-11 rounded-xl font-bold bg-secondary hover:bg-secondary/90 text-secondary-foreground"
+                  >
+                    {submittingManual ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin mr-2" /> Enviando solicitud...
+                      </>
+                    ) : (
+                      "Enviar Solicitud de Eliminación de Datos"
+                    )}
                   </Button>
                 </form>
               )}

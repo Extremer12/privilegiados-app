@@ -67,7 +67,7 @@ export const StatsCards = ({ stats }: StatsCardsProps) => {
 
   const itemVariants = {
     hidden: { opacity: 0, y: 15, scale: 0.96 },
-    visible: { opacity: 1, y: 0, scale: 1, transition: { type: "spring", stiffness: 350, damping: 26 } },
+    visible: { opacity: 1, y: 0, scale: 1, transition: { type: "spring" as const, stiffness: 350, damping: 26 } },
   };
 
   return (

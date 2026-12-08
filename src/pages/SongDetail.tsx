@@ -659,8 +659,7 @@ const SongDetail = () => {
         <PrintPreviewMode
           title={song.title}
           author={song.author}
-          songKey={song.key}
-          bpm={song.bpm}
+          category={song.category}
           content={viewMode === "lyrics_only" ? extractCleanLyrics(transposedChords || song.lyrics || "") : (transposedChords || song.lyrics || "")}
           onClose={() => setShowPrintPreview(false)}
         />

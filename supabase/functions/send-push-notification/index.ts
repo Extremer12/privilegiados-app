@@ -129,7 +129,12 @@ serve(async (req) => {
     );
 
     let query = supabase.from('push_subscriptions').select('*');
-    if (payload.targetUserIds && payload.targetUserIds.length > 0) {
+    if (Array.isArray(payload.targetUserIds)) {
+      if (payload.targetUserIds.length === 0) {
+        return new Response(JSON.stringify({ success: true, sent: 0 }), {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        });
+      }
       query = query.in('user_id', payload.targetUserIds);
     }
 
@@ -145,7 +150,7 @@ serve(async (req) => {
     const notificationPayload = JSON.stringify({
       title: payload.title,
       body: payload.body,
-      icon: payload.icon || '/logo.jpg',
+      icon: payload.icon || '/pwa-192x192.png',
       url: payload.url || '/',
       data: payload.data,
     });

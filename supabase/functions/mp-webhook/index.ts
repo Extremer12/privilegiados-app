@@ -7,6 +7,43 @@ const PLAN_PRICES: Record<string, number> = {
   annual: 240000,
 };
 
+async function verifyMercadoPagoSignature(
+  req: Request,
+  dataId: string,
+  secret: string,
+): Promise<boolean> {
+  const xSignature = req.headers.get("x-signature");
+  const xRequestId = req.headers.get("x-request-id");
+  if (!xSignature || !xRequestId) return false;
+
+  const parts = Object.fromEntries(
+    xSignature.split(",").map((part) => {
+      const [k, ...rest] = part.trim().split("=");
+      return [k, rest.join("=")];
+    }),
+  );
+
+  const ts = parts.ts;
+  const v1 = parts.v1;
+  if (!ts || !v1) return false;
+
+  const manifest = `id:${dataId};request-id:${xRequestId};ts:${ts};`;
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    "raw",
+    encoder.encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const signatureBuffer = await crypto.subtle.sign("HMAC", key, encoder.encode(manifest));
+  const computedHex = Array.from(new Uint8Array(signatureBuffer))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+
+  return computedHex === v1.toLowerCase();
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { status: 204 });
@@ -16,6 +53,7 @@ serve(async (req) => {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const mpAccessToken = Deno.env.get("MERCADOPAGO_ACCESS_TOKEN");
+    const mpWebhookSecret = Deno.env.get("MERCADOPAGO_WEBHOOK_SECRET");
 
     if (!mpAccessToken) {
       return new Response("Missing MP config", { status: 500 });
@@ -32,6 +70,14 @@ serve(async (req) => {
         status: 200,
         headers: { "Content-Type": "application/json" },
       });
+    }
+
+    if (mpWebhookSecret) {
+      const validSig = await verifyMercadoPagoSignature(req, String(paymentId), mpWebhookSecret);
+      if (!validSig) {
+        console.warn("Invalid Mercado Pago webhook signature for payment:", paymentId);
+        return new Response("Invalid signature", { status: 401 });
+      }
     }
 
     const mpRes = await fetch(`https://api.mercadopago.com/v1/payments/${paymentId}`, {

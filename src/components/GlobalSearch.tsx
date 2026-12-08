@@ -52,16 +52,36 @@ export const GlobalSearch = () => {
         setlistsQ = setlistsQ.eq("group_id", activeGroup.id);
       }
 
-      const [songs, setlists, profiles] = await Promise.all([
+      const profilesPromise = activeGroup?.id
+        ? supabase
+            .from("group_members")
+            .select("user_id, profiles!fk_group_members_profiles!inner(id, full_name)")
+            .eq("group_id", activeGroup.id)
+            .eq("status", "approved")
+            .ilike("profiles.full_name", `%${query}%`)
+            .limit(5)
+            .then(({ data }) =>
+              (data || [])
+                .map((m) => m.profiles)
+                .filter((p): p is { id: string; full_name: string } => Boolean(p))
+            )
+        : supabase
+            .from("profiles")
+            .select("id, full_name")
+            .ilike("full_name", `%${query}%`)
+            .limit(5)
+            .then(({ data }) => data || []);
+
+      const [songs, setlists, scopedProfiles] = await Promise.all([
         songsQ,
         setlistsQ,
-        supabase.from("profiles").select("id, full_name").ilike("full_name", `%${query}%`).limit(5),
+        profilesPromise,
       ]);
 
       return {
         songs: songs.data || [],
         setlists: setlists.data || [],
-        profiles: profiles.data || [],
+        profiles: scopedProfiles,
       };
     },
     enabled: query.length >= 2,

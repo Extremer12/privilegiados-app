@@ -299,11 +299,15 @@ export async function rejectJoinRequest(
   requestId: string,
   groupId: string,
   userId: string,
+  reviewedBy?: string,
 ) {
   // Update the request log
   const { error: reqError } = await db
     .from("group_join_requests")
-    .update({ status: "rejected" })
+    .update({
+      status: "rejected",
+      ...(reviewedBy ? { reviewed_by: reviewedBy, reviewed_at: new Date().toISOString() } : {}),
+    })
     .eq("id", requestId);
 
   if (reqError) throw reqError;
@@ -456,20 +460,17 @@ export async function deleteUserAccount(userId: string): Promise<void> {
     }
   }
 
-  // 3. Eliminar registros del usuario
-  try {
-    await db.from("group_members").delete().eq("user_id", userId);
-    await db.from("group_join_requests").delete().eq("user_id", userId);
-    await db.from("favorite_songs").delete().eq("user_id", userId);
-    await db.from("song_comments").delete().eq("user_id", userId);
-    await db.from("song_likes").delete().eq("user_id", userId);
-    await db.from("theory_progress").delete().eq("user_id", userId);
-    await db.from("user_roles").delete().eq("user_id", userId);
-    await db.from("profiles").delete().eq("id", userId);
+  // 3. Eliminar registros del usuario y cuenta de autenticación de forma atómica
+  await db.from("group_members").delete().eq("user_id", userId);
+  await db.from("group_join_requests").delete().eq("user_id", userId);
+  await db.from("push_subscriptions").delete().eq("user_id", userId);
 
-    // Invocar RPC seguro para borrar de auth.users
-    await db.rpc("delete_user_completely", { user_id_to_delete: userId });
-  } catch (deleteErr) {
-    console.warn("Error eliminando registros del usuario:", deleteErr);
+  // Invocar RPC seguro para borrar cascada completa en BD y auth.users
+  const { error: rpcError } = await db.rpc("delete_user_completely", {
+    user_id_to_delete: userId,
+  });
+
+  if (rpcError) {
+    throw rpcError;
   }
 }

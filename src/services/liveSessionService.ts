@@ -60,7 +60,7 @@ export async function fetchSetlistCompact(setlistId: string) {
     .single();
 
   if (error) throw error;
-  return data as SetlistCompact;
+  return data as unknown as SetlistCompact;
 }
 
 export async function markSetlistCompleted(setlistId: string) {

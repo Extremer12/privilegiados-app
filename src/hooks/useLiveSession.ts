@@ -199,26 +199,6 @@ export function useLiveSession(sessionId: string | undefined) {
       )
       .subscribe();
 
-    // Songs — any change → lightweight refetch
-    const currentSetlistId = setlistIdRef.current;
-    const songsChannel = supabase
-      .channel(`setlist_songs_${currentSetlistId || sessionId}`)
-      .on(
-        "postgres_changes",
-        {
-          event: "*",
-          schema: "public",
-          table: "setlist_songs",
-          filter: currentSetlistId
-            ? `setlist_id=eq.${currentSetlistId}`
-            : undefined,
-        },
-        () => {
-          fetchSongsOnly();
-        },
-      )
-      .subscribe();
-
     // Presence subscription to track online members and spectators
     const presenceChannel = supabase.channel(`live_presence_${sessionId}`, {
       config: {
@@ -267,7 +247,6 @@ export function useLiveSession(sessionId: string | undefined) {
     return () => {
       supabase.removeChannel(sessionChannel);
       supabase.removeChannel(commentsChannel);
-      supabase.removeChannel(songsChannel);
       supabase.removeChannel(presenceChannel);
       if (wakeLockRef.current) {
         wakeLockRef.current.release();
@@ -275,6 +254,32 @@ export function useLiveSession(sessionId: string | undefined) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, sessionId]);
+
+  // Subscribe to setlist_songs ONLY once session.setlist_id is known (prevents unfiltered global subscription)
+  useEffect(() => {
+    const activeSetlistId = session?.setlist_id;
+    if (!activeSetlistId) return;
+
+    const songsChannel = supabase
+      .channel(`setlist_songs_${activeSetlistId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "setlist_songs",
+          filter: `setlist_id=eq.${activeSetlistId}`,
+        },
+        () => {
+          fetchSongsOnly();
+        },
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(songsChannel);
+    };
+  }, [session?.setlist_id, fetchSongsOnly]);
 
   // ── Handlers ──────────────────────────────
 
@@ -366,8 +371,7 @@ export function useLiveSession(sessionId: string | undefined) {
   const handleDeleteSong = useCallback(
     async (songId: string, event: React.MouseEvent) => {
       event.stopPropagation();
-      const isSessionCreator = session?.created_by === user?.id;
-      if (!isLeader && !isSessionCreator) return;
+      if (!canControlSession) return;
       try {
         await liveService.deleteSetlistSong(songId);
         toast.success("Canción removida", {
@@ -379,7 +383,7 @@ export function useLiveSession(sessionId: string | undefined) {
         });
       }
     },
-    [session, user, isLeader],
+    [canControlSession],
   );
 
   const handleEndSession = useCallback(

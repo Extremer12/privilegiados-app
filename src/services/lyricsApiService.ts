@@ -25,12 +25,7 @@ export async function searchRealSongs(query: string, signal?: AbortSignal): Prom
 
   try {
     const url = `https://lrclib.net/api/search?q=${encodeURIComponent(cleanQuery)}`;
-    const res = await fetch(url, {
-      headers: {
-        'User-Agent': 'PrivilegiadosApp/1.0 (https://privilegiados.app)'
-      },
-      signal
-    });
+    const res = await fetch(url, { signal });
 
     if (res.ok) {
       const data = await res.json();

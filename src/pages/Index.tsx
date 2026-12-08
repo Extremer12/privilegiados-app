@@ -58,7 +58,7 @@ const Index = () => {
       if (error) throw error;
       return data;
     },
-    enabled: !!user
+    enabled: !!user && !!groupId
   });
 
   // Query for recently completed services where the user ACTUALLY participated and hasn't rated yet
@@ -124,11 +124,11 @@ const Index = () => {
       // 3. Return ONLY setlists where user actually attended and has NOT rated yet
       return setlists.filter(s => attendedSetlistIds.has(s.id) && !ratedIds.has(s.id));
     },
-    enabled: !!user
+    enabled: !!user && !!groupId
   });
 
   const { data: stats = { totalSongs: 0, totalMembers: 0, totalSetlists: 0, totalEvents: 0 } } = useQuery({
-    queryKey: ['stats'],
+    queryKey: ['stats', groupId],
     queryFn: async () => {
       const [songsResult, membersResult, setlistsResult, eventsResult] = await Promise.all([
         supabase.from("songs").select("id", { count: "exact" }).eq("group_id", groupId!),
@@ -183,63 +183,64 @@ const Index = () => {
   const { data: recentActivities = [], isLoading: loadingActivities } = useQuery({
     queryKey: ['recent_activities', groupId],
     queryFn: async () => {
-      const { data: profiles, error: profilesError } = await supabase
-        .from("profiles")
-        .select("id, full_name, avatar_url");
-      if (profilesError) throw profilesError;
-      
-      const profilesMap: Record<string, { full_name: string | null, avatar_url: string | null }> = {};
-      profiles?.forEach(p => {
-        profilesMap[p.id] = { full_name: p.full_name, avatar_url: p.avatar_url };
-      });
+      if (!groupId) return [];
+
+      const [songsRes, setlistsRes, eventsRes, chatRes] = await Promise.all([
+        supabase
+          .from("songs")
+          .select("id, title, created_at, created_by")
+          .eq("group_id", groupId)
+          .order("created_at", { ascending: false })
+          .limit(4),
+        supabase
+          .from("setlists")
+          .select("id, title, created_at, created_by")
+          .eq("group_id", groupId)
+          .order("created_at", { ascending: false })
+          .limit(4),
+        supabase
+          .from("events")
+          .select("id, title, created_at, created_by")
+          .eq("group_id", groupId)
+          .order("created_at", { ascending: false })
+          .limit(4),
+        supabase
+          .from("chat_messages")
+          .select("id, content, created_at, author_id")
+          .eq("group_id", groupId)
+          .order("created_at", { ascending: false })
+          .limit(4),
+      ]);
+
+      const songs = songsRes.data || [];
+      const setlists = setlistsRes.data || [];
+      const events = eventsRes.data || [];
+      const chatMessages = chatRes.data || [];
+
+      const authorIds = Array.from(
+        new Set([
+          ...songs.map((s) => s.created_by),
+          ...setlists.map((s) => s.created_by),
+          ...events.map((e) => e.created_by),
+          ...chatMessages.map((m) => m.author_id),
+        ].filter((id): id is string => Boolean(id)))
+      );
+
+      const profilesMap: Record<string, { full_name: string | null; avatar_url: string | null }> = {};
+      if (authorIds.length > 0) {
+        const { data: profiles } = await supabase
+          .from("profiles")
+          .select("id, full_name, avatar_url")
+          .in("id", authorIds);
+        profiles?.forEach((p) => {
+          profilesMap[p.id] = { full_name: p.full_name, avatar_url: p.avatar_url };
+        });
+      }
 
       const getUserName = (id: string | null) => {
         if (!id) return "Usuario";
         return profilesMap[id]?.full_name || "Usuario";
       };
-
-      let songsQuery = supabase
-        .from("songs")
-        .select("id, title, created_at, created_by")
-        .order("created_at", { ascending: false })
-        .limit(4);
-
-      let setlistsQuery = supabase
-        .from("setlists")
-        .select("id, title, created_at, created_by")
-        .order("created_at", { ascending: false })
-        .limit(4);
-
-      let eventsQuery = supabase
-        .from("events")
-        .select("id, title, created_at, created_by")
-        .order("created_at", { ascending: false })
-        .limit(4);
-
-      let chatQuery = supabase
-        .from("chat_messages")
-        .select("id, content, created_at, author_id")
-        .order("created_at", { ascending: false })
-        .limit(4);
-
-      if (groupId) {
-        songsQuery = songsQuery.eq("group_id", groupId);
-        setlistsQuery = setlistsQuery.eq("group_id", groupId);
-        eventsQuery = eventsQuery.eq("group_id", groupId);
-        chatQuery = chatQuery.eq("group_id", groupId);
-      }
-
-      const [songsRes, setlistsRes, eventsRes, chatRes] = await Promise.all([
-        songsQuery,
-        setlistsQuery,
-        eventsQuery,
-        chatQuery
-      ]);
-
-      const songs = songsRes.data;
-      const setlists = setlistsRes.data;
-      const events = eventsRes.data;
-      const chatMessages = chatRes.data;
 
       const activities: any[] = [];
 
@@ -314,7 +315,7 @@ const Index = () => {
       activities.sort((a, b) => b.time.getTime() - a.time.getTime());
       return activities.slice(0, 4);
     },
-    enabled: !!user
+    enabled: !!user && !!groupId
   });
 
   const getPriorityConfig = (priority: string) => {

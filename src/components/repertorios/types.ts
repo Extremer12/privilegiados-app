@@ -13,6 +13,7 @@ export interface Setlist {
   preacher: string | null;
   status: 'draft' | 'ready' | 'completed';
   sections_config?: any;
+  songsCount?: number;
 }
 
 export interface SetlistSong {
@@ -32,6 +33,8 @@ export interface SetlistSong {
     lyrics: string | null;
     chords: string | null;
     youtube_url: string | null;
+    key?: string | null;
+    bpm?: string | null;
   };
 }
 

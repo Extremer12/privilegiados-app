@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useState, useEffect, useMemo } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import { Loader2, Mail, Lock, User, ChevronDown, ChevronUp } from "lucide-react";
@@ -17,14 +17,19 @@ const GoogleIcon = () => (
 );
 
 const Particles = () => {
-  const particles = Array.from({ length: 25 }).map((_, i) => ({
-    id: i,
-    size: Math.random() * 4 + 2,
-    x: Math.random() * 100,
-    y: Math.random() * 100,
-    duration: Math.random() * 20 + 15,
-    delay: Math.random() * 10,
-  }));
+  const particles = useMemo(
+    () =>
+      Array.from({ length: 25 }).map((_, i) => ({
+        id: i,
+        size: Math.random() * 4 + 2,
+        x: Math.random() * 100,
+        y: Math.random() * 100,
+        driftX: Math.random() * 100 - 50,
+        duration: Math.random() * 20 + 15,
+        delay: Math.random() * 10,
+      })),
+    [],
+  );
 
   return (
     <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
@@ -41,7 +46,7 @@ const Particles = () => {
           }}
           animate={{
             y: [0, -800],
-            x: [0, Math.random() * 100 - 50],
+            x: [0, p.driftX],
             opacity: [0, 1, 0],
           }}
           transition={{

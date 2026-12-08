@@ -117,6 +117,8 @@ export interface Song {
   created_at?: string;
   created_by?: string;
   status?: "approved" | "pending";
+  key?: string | null;
+  bpm?: string | null;
   /** Joined from profiles table via created_by FK */
   creator_profile?: {
     full_name: string;
@@ -151,6 +153,7 @@ export interface Setlist {
   preacher: string | null;
   status: SetlistStatus;
   sections_config?: ServiceSectionConfig[] | null;
+  songsCount?: number;
 }
 
 /** Compact setlist shape used inside EnVivo (only the fields we query). */
@@ -178,6 +181,8 @@ export interface SetlistSong {
     lyrics: string | null;
     chords: string | null;
     youtube_url?: string | null;
+    key?: string | null;
+    bpm?: string | null;
   };
 }
 

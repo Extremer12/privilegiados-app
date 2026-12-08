@@ -125,41 +125,43 @@ serve(async (req) => {
     const body = await req.json();
     const { action, groupId } = body;
 
+    if (!groupId || typeof groupId !== "string") {
+      return jsonResponse({ error: "Se requiere un grupo activo para usar el asistente de IA" }, 400);
+    }
+
     const adminClient = createClient(supabaseUrl, supabaseServiceKey);
 
     // Enforce group membership & AI quota on the server
-    if (groupId) {
-      const { data: membership } = await adminClient
-        .from("group_members")
-        .select("id")
-        .eq("group_id", groupId)
-        .eq("user_id", user.id)
-        .eq("status", "approved")
-        .maybeSingle();
+    const { data: membership } = await adminClient
+      .from("group_members")
+      .select("id")
+      .eq("group_id", groupId)
+      .eq("user_id", user.id)
+      .eq("status", "approved")
+      .maybeSingle();
 
-      if (!membership) {
-        return jsonResponse({ error: "No perteneces a este grupo" }, 403);
-      }
+    if (!membership) {
+      return jsonResponse({ error: "No perteneces a este grupo" }, 403);
+    }
 
-      const { data: quotaResult, error: quotaError } = await adminClient.rpc(
-        "check_and_increment_group_ai_usage",
-        { p_group_id: groupId },
+    const { data: quotaResult, error: quotaError } = await adminClient.rpc(
+      "check_and_increment_group_ai_usage",
+      { p_group_id: groupId },
+    );
+
+    if (quotaError) {
+      console.error("Quota RPC error:", quotaError);
+      return jsonResponse({ error: "No se pudo verificar el cupo de IA" }, 500);
+    }
+
+    if (quotaResult && quotaResult.allowed === false) {
+      return jsonResponse(
+        {
+          error: quotaResult.message || "Límite diario de IA alcanzado",
+          quota: quotaResult,
+        },
+        429,
       );
-
-      if (quotaError) {
-        console.error("Quota RPC error:", quotaError);
-        return jsonResponse({ error: "No se pudo verificar el cupo de IA" }, 500);
-      }
-
-      if (quotaResult && quotaResult.allowed === false) {
-        return jsonResponse(
-          {
-            error: quotaResult.message || "Límite diario de IA alcanzado",
-            quota: quotaResult,
-          },
-          429,
-        );
-      }
     }
 
     if (action === "structure") {

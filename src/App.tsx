@@ -1,4 +1,4 @@
-import { useState, useEffect, lazy, Suspense } from "react";
+import { lazy, Suspense } from "react";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -7,7 +7,6 @@ import { AuthProvider } from "@/hooks/useAuth";
 import { ThemeProvider } from "@/hooks/useTheme";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
-import { SplashScreen } from "@/components/SplashScreen";
 import { Loader } from "@/components/ui/loader";
 import { Layout } from "@/components/Layout";
 
@@ -61,34 +60,6 @@ const PageLoader = () => (
 );
 
 const App = () => {
-  const [showSplash, setShowSplash] = useState(() => {
-    const lastVisit = localStorage.getItem("last_visit");
-    if (!lastVisit) return true;
-    
-    // Check if 24 hours have passed
-    const timeDiff = new Date().getTime() - new Date(lastVisit).getTime();
-    const hoursPassed = timeDiff / (1000 * 60 * 60);
-    return hoursPassed > 24;
-  });
-
-  useEffect(() => {
-    if (showSplash) {
-      const timer = setTimeout(() => {
-        setShowSplash(false);
-        localStorage.setItem("last_visit", new Date().toISOString());
-      }, 1500);
-      return () => clearTimeout(timer);
-    } else {
-      // Still update the timestamp for active users so they don't get the splash screen 
-      // if they just refresh the page frequently
-      localStorage.setItem("last_visit", new Date().toISOString());
-    }
-  }, [showSplash]);
-
-  if (showSplash) {
-    return <SplashScreen />;
-  }
-
   return (
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>

@@ -18,6 +18,7 @@ export const useForoMessages = (userId: string | undefined, groupId: string | un
     isLoading,
   } = useInfiniteQuery({
     queryKey: ['chat_messages', groupId],
+    initialPageParam: 0,
     queryFn: async ({ pageParam = 0 }) => {
       if (!groupId) return [];
       const { data, error } = await supabase

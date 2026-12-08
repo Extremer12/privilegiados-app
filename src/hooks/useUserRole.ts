@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import type { Database } from '@/integrations/supabase/types';
 import { useAuth } from './useAuth';
 import { useGroup } from './useGroupContext';
 
@@ -116,7 +117,7 @@ export const useUserRole = () => {
       if (roles.length > 0) {
         const { error: insertError } = await supabase
           .from('user_roles')
-          .insert(roles.map(role => ({ user_id: userId, role })));
+          .insert(roles.map(role => ({ user_id: userId, role: role as Database['public']['Enums']['app_role'] })));
         
         if (insertError) throw insertError;
       }
