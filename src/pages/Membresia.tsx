@@ -230,15 +230,15 @@ export default function Membresia() {
                 {subscription.isActive
                   ? `Vigencia de la suscripción`
                   : subscription.isTrial
-                  ? `Días restantes del mes de prueba`
-                  : `Membresía requerida`}
+                    ? `Días restantes del mes de prueba`
+                    : `Membresía requerida`}
               </span>
               <span className="text-foreground font-bold">
                 {subscription.isActive && subscription.subscriptionEndsAt
                   ? `Vence: ${format(subscription.subscriptionEndsAt, "dd 'de' MMMM, yyyy", { locale: es })}`
                   : subscription.isTrial
-                  ? `${subscription.daysRemaining} días restantes`
-                  : `0 días`}
+                    ? `${subscription.daysRemaining} días restantes`
+                    : `0 días`}
               </span>
             </div>
 
@@ -251,8 +251,8 @@ export default function Membresia() {
               {subscription.isActive
                 ? "Tu grupo cuenta con todas las funciones desbloqueadas y capacidad ampliada de IA."
                 : subscription.isTrial
-                ? "Todos los nuevos grupos disfrutan de 30 días de prueba sin cargo para explorar repertorios, vivos y el cancionero."
-                : "El período de prueba ha terminado. Elige un plan debajo para reactivar la sincronización en vivo y la IA."}
+                  ? "Todos los nuevos grupos disfrutan de 30 días de prueba sin cargo para explorar repertorios, vivos y el cancionero."
+                  : "El período de prueba ha terminado. Elige un plan debajo para reactivar la sincronización en vivo y la IA."}
             </p>
           </div>
         </Card>
@@ -286,9 +286,13 @@ export default function Membresia() {
       {/* Plans Pricing Grid */}
       <div className="mb-14 space-y-6">
         <div className="text-center space-y-1">
-          <h2 className="text-2xl font-black text-foreground tracking-tight">Selecciona el Plan para tu Grupo</h2>
+          <h2 className="text-2xl font-black text-foreground tracking-tight">
+            {isPlayApp ? "Planes Disponibles del Grupo" : "Selecciona el Plan para tu Grupo"}
+          </h2>
           <p className="text-xs sm:text-sm text-muted-foreground">
-            Un solo pago cubre a todos los directores, cantantes e instrumentistas de tu grupo.
+            {isPlayApp
+              ? "Cada plan cubre a todos los directores, cantantes e instrumentistas de tu grupo."
+              : "Un solo pago cubre a todos los directores, cantantes e instrumentistas de tu grupo."}
           </p>
         </div>
 
@@ -301,11 +305,10 @@ export default function Membresia() {
               <Card
                 key={plan.id}
                 onClick={() => setSelectedPlan(plan.id)}
-                className={`p-6 sm:p-7 rounded-2xl flex flex-col justify-between transition-all relative cursor-pointer ${
-                  isSelected
+                className={`p-6 sm:p-7 rounded-2xl flex flex-col justify-between transition-all relative cursor-pointer ${isSelected
                     ? "border-primary ring-2 ring-primary/30 shadow-lg bg-card"
                     : "border-border hover:border-border/80 bg-card/60"
-                }`}
+                  }`}
               >
                 {/* Popular or Savings Badge */}
                 {plan.savingsBadge && (
@@ -370,11 +373,10 @@ export default function Membresia() {
                         handleCheckout(plan);
                       }}
                       disabled={processingPlan === plan.id || !subscription.canManage}
-                      className={`w-full h-12 rounded-xl font-bold text-xs sm:text-sm gap-2 shadow-sm transition-all ${
-                        isSelected
+                      className={`w-full h-12 rounded-xl font-bold text-xs sm:text-sm gap-2 shadow-sm transition-all ${isSelected
                           ? "bg-primary text-primary-foreground hover:bg-primary/90"
                           : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
-                      }`}
+                        }`}
                     >
                       {processingPlan === plan.id ? (
                         <>
@@ -508,15 +510,14 @@ export default function Membresia() {
                         ${Number(p.amount).toLocaleString("es-AR")} ARS
                       </td>
                       <td className="p-3.5 text-muted-foreground uppercase text-[10px]">
-                        {p.payment_type || "Mercado Pago"}
+                        {p.payment_type || (isPlayApp ? "Procesador autorizado" : "Mercado Pago")}
                       </td>
                       <td className="p-3.5">
                         <Badge
-                          className={`text-[10px] uppercase font-extrabold px-2 py-0.5 ${
-                            p.status === "approved"
+                          className={`text-[10px] uppercase font-extrabold px-2 py-0.5 ${p.status === "approved"
                               ? "bg-emerald-500/15 text-emerald-500 border-emerald-500/30"
                               : "bg-amber-500/15 text-amber-500 border-amber-500/30"
-                          }`}
+                            }`}
                         >
                           {p.status === "approved" ? "Aprobado" : p.status}
                         </Badge>

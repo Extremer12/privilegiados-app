@@ -18,6 +18,7 @@ import { SECTION_TYPES, Song, SectionType } from './types';
 import { supabase } from '@/integrations/supabase/client';
 import { HelpTooltip } from './HelpTooltip';
 import { useGroup } from '@/hooks/useGroupContext';
+import { useModalBackHandler } from '@/hooks/useModalBackHandler';
 
 interface AddSongToSetlistDialogProps {
   open: boolean;
@@ -46,6 +47,8 @@ export function AddSongToSetlistDialog({
   const [specialInstructions, setSpecialInstructions] = useState('');
 
   const sectionInfo = SECTION_TYPES.find(s => s.id === section);
+
+  useModalBackHandler(open, () => onOpenChange(false));
 
   useEffect(() => {
     if (open) {

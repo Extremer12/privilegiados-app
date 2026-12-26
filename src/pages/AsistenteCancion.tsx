@@ -327,6 +327,8 @@ export default function AsistenteCancion() {
           title: reviewedData.title.trim(),
           author: reviewedData.author.trim() || null,
           category: reviewedData.category as any,
+          key: reviewedData.originalKey.trim() || null,
+          bpm: reviewedData.bpm.trim() || null,
           lyrics: reviewedData.lyrics,
           chords: reviewedData.chords,
           youtube_url: reviewedData.youtube_url.trim() || null,

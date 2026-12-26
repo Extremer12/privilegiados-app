@@ -521,17 +521,13 @@ const Index = () => {
                       whileHover={{ scale: 1.01, y: -2 }}
                       className="h-full"
                     >
-                      {/* Premium Concert Lights Background Event Card */}
+                      {/* Theme-aware Concert Glow Event Card (100% offline) */}
                       <Card 
                         onClick={() => navigate("/eventos")}
-                        className="relative overflow-hidden cursor-pointer group bg-card border border-border p-6 rounded-3xl shadow-2xl transition-all duration-300 min-h-[160px]"
+                        className="relative overflow-hidden cursor-pointer group bg-gradient-to-br from-secondary/10 via-card to-purple-500/5 border border-border p-6 rounded-3xl shadow-xl transition-all duration-300 min-h-[160px]"
                       >
-                        {/* Concert glow image placeholder */}
-                        <div 
-                          className="absolute inset-0 bg-cover bg-center opacity-10 group-hover:opacity-15 transition-opacity pointer-events-none"
-                          style={{ backgroundImage: `url('https://images.unsplash.com/photo-1501386761578-eac5c94b800a?q=80&w=600&auto=format&fit=crop')` }}
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent dark:from-black dark:via-black/80 dark:to-transparent pointer-events-none" />
+                        <div className="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-secondary/10 blur-3xl pointer-events-none" />
+                        <div className="absolute -bottom-24 -left-24 w-64 h-64 rounded-full bg-purple-500/10 blur-3xl pointer-events-none" />
                         
                         <div className="relative z-10 flex flex-col md:flex-row items-center gap-6 justify-between h-full">
                           <div className="flex items-center gap-5 w-full md:w-auto">
@@ -580,7 +576,7 @@ const Index = () => {
                               variant="outline" 
                               className="h-10 rounded-full border-secondary/40 text-secondary hover:bg-secondary/10 px-6 font-bold text-xs uppercase tracking-wider group-hover:scale-105 active:scale-95 transition-all shadow-md w-full md:w-auto"
                             >
-                              Ver repertorio →
+                              Ver evento →
                             </Button>
                           </div>
                         </div>
@@ -610,7 +606,7 @@ const Index = () => {
             >
               <div className="flex items-center gap-2">
                 <Bell className="w-4.5 h-4.5 text-secondary animate-bounce-subtle" />
-                <h3 className="text-base font-black uppercase tracking-wider text-neutral-300">
+                <h3 className="text-base font-black uppercase tracking-wider text-muted-foreground">
                   Anuncios del Grupo
                 </h3>
               </div>
@@ -663,7 +659,7 @@ const Index = () => {
             transition={{ delay: 0.25 }}
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-black uppercase tracking-wider text-neutral-300">
+              <h3 className="text-base font-black uppercase tracking-wider text-muted-foreground">
                 Actividad Reciente
               </h3>
               <button 

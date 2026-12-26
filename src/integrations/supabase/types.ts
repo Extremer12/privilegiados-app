@@ -1,4 +1,4 @@
-﻿export type Json =
+export type Json =
   | string
   | number
   | boolean
@@ -68,7 +68,7 @@ export type Database = {
         Row: {
           content: string
           created_at: string | null
-          created_by: string
+          created_by: string | null
           expires_at: string | null
           group_id: string | null
           id: string
@@ -80,7 +80,7 @@ export type Database = {
         Insert: {
           content: string
           created_at?: string | null
-          created_by: string
+          created_by?: string | null
           expires_at?: string | null
           group_id?: string | null
           id?: string
@@ -91,7 +91,7 @@ export type Database = {
         Update: {
           content?: string
           created_at?: string | null
-          created_by?: string
+          created_by?: string | null
           expires_at?: string | null
           group_id?: string | null
           id?: string
@@ -609,7 +609,7 @@ export type Database = {
       live_sessions: {
         Row: {
           created_at: string | null
-          created_by: string
+          created_by: string | null
           current_position: number | null
           current_song_id: string | null
           ended_at: string | null
@@ -621,7 +621,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string | null
-          created_by: string
+          created_by?: string | null
           current_position?: number | null
           current_song_id?: string | null
           ended_at?: string | null
@@ -632,7 +632,7 @@ export type Database = {
         }
         Update: {
           created_at?: string | null
-          created_by?: string
+          created_by?: string | null
           current_position?: number | null
           current_song_id?: string | null
           ended_at?: string | null
@@ -1074,6 +1074,7 @@ export type Database = {
           assigned_to: string | null
           created_at: string | null
           id: string
+          key_override: string | null
           notes: string | null
           position: number
           section: string | null
@@ -1086,6 +1087,7 @@ export type Database = {
           assigned_to?: string | null
           created_at?: string | null
           id?: string
+          key_override?: string | null
           notes?: string | null
           position: number
           section?: string | null
@@ -1097,6 +1099,7 @@ export type Database = {
           assigned_to?: string | null
           created_at?: string | null
           id?: string
+          key_override?: string | null
           notes?: string | null
           position?: number
           section?: string | null
@@ -1124,7 +1127,7 @@ export type Database = {
       setlists: {
         Row: {
           created_at: string | null
-          created_by: string
+          created_by: string | null
           description: string | null
           event_id: string | null
           group_id: string | null
@@ -1141,7 +1144,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string | null
-          created_by: string
+          created_by?: string | null
           description?: string | null
           event_id?: string | null
           group_id?: string | null
@@ -1157,7 +1160,7 @@ export type Database = {
         }
         Update: {
           created_at?: string | null
-          created_by?: string
+          created_by?: string | null
           description?: string | null
           event_id?: string | null
           group_id?: string | null
@@ -1225,12 +1228,14 @@ export type Database = {
         Row: {
           audio_url: string | null
           author: string | null
+          bpm: string | null
           category: Database["public"]["Enums"]["song_category"]
           chords: string | null
           created_at: string | null
           created_by: string | null
           group_id: string | null
           id: string
+          key: string | null
           lyrics: string | null
           status: string | null
           title: string
@@ -1241,12 +1246,14 @@ export type Database = {
         Insert: {
           audio_url?: string | null
           author?: string | null
+          bpm?: string | null
           category?: Database["public"]["Enums"]["song_category"]
           chords?: string | null
           created_at?: string | null
           created_by?: string | null
           group_id?: string | null
           id?: string
+          key?: string | null
           lyrics?: string | null
           status?: string | null
           title: string
@@ -1256,12 +1263,14 @@ export type Database = {
         Update: {
           audio_url?: string | null
           author?: string | null
+          bpm?: string | null
           category?: Database["public"]["Enums"]["song_category"]
           chords?: string | null
           created_at?: string | null
           created_by?: string | null
           group_id?: string | null
           id?: string
+          key?: string | null
           lyrics?: string | null
           status?: string | null
           title?: string

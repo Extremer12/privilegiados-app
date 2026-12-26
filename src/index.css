@@ -132,10 +132,16 @@ All colors MUST be HSL.
   body {
     @apply bg-background text-foreground font-sans antialiased;
     overscroll-behavior: none;
+    overscroll-behavior-y: contain;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     background-color: hsl(var(--background));
     transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+  }
+
+  button, nav, header {
+    user-select: none;
+    -webkit-user-select: none;
   }
 
   /* Mobile-first utilities */

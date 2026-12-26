@@ -7,6 +7,7 @@ import { es } from "date-fns/locale";
 import { motion } from "framer-motion";
 import { Setlist, SetlistSong } from "./types";
 import { SectionConfig } from "./ServiceStructureView";
+import { useModalBackHandler } from "@/hooks/useModalBackHandler";
 
 interface PrintSetlistModeProps {
   setlist: Setlist;
@@ -24,6 +25,8 @@ export const PrintSetlistMode = ({
   onClose 
 }: PrintSetlistModeProps) => {
   const [columns, setColumns] = useState(1);
+
+  useModalBackHandler(true, onClose);
 
   // Add fullscreen class to hide main app header
   useEffect(() => {

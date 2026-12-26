@@ -11,7 +11,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import { Loader2, Upload, ArrowLeft, AlertCircle, Music, CheckCircle2, ListMusic, Search, Sparkles, Wand2 } from "lucide-react";
-import { notificationService } from "@/services/notificationService";
 import { useUserRole } from "@/hooks/useUserRole";
 import { useGroup } from "@/hooks/useGroupContext";
 import { motion, AnimatePresence } from "framer-motion";
@@ -40,6 +39,8 @@ const ManageSong = () => {
     title: "",
     author: "",
     category: "otro",
+    key: "",
+    bpm: "",
     lyrics: "",
     chords: "",
     youtube_url: "",
@@ -124,6 +125,8 @@ const ManageSong = () => {
         title: existingSong.title || "",
         author: existingSong.author || "",
         category: existingSong.category || "otro",
+        key: existingSong.key || "",
+        bpm: existingSong.bpm || "",
         lyrics: existingSong.lyrics || "",
         chords: existingSong.chords || "",
         youtube_url: existingSong.youtube_url || "",
@@ -134,6 +137,8 @@ const ManageSong = () => {
         title: p.title || "",
         author: p.author || "",
         category: p.category || "otro",
+        key: p.originalKey || p.key || "",
+        bpm: p.bpm || "",
         lyrics: p.lyrics || "",
         chords: p.chords || "",
         youtube_url: p.youtube_url || "",
@@ -209,6 +214,8 @@ const ManageSong = () => {
             title: formData.title,
             author: formData.author || null,
             category: dbCategory as any,
+            key: formData.key.trim() || null,
+            bpm: formData.bpm.trim() || null,
             lyrics: formData.lyrics,
             chords: formData.chords,
             youtube_url: formData.youtube_url || null,
@@ -231,6 +238,8 @@ const ManageSong = () => {
           title: formData.title,
           author: formData.author || null,
           category: dbCategory as any,
+          key: formData.key.trim() || null,
+          bpm: formData.bpm.trim() || null,
           lyrics: formData.lyrics,
           chords: formData.chords,
           youtube_url: formData.youtube_url || null,
@@ -244,7 +253,7 @@ const ManageSong = () => {
 
         if (newSong) {
           if (initialStatus === 'approved') {
-            notificationService.notifyNewSong(formData.title, newSong.id);
+            // DB trigger `trigger_notify_new_song` handles group-scoped push notifications
             toast.success("¡Canción agregada!", {
               description: "La canción se ha agregado correctamente",
             });
@@ -296,6 +305,8 @@ const ManageSong = () => {
         title: result.title || prev.title,
         author: result.author || prev.author,
         category: result.category || prev.category,
+        key: result.originalKey || prev.key,
+        bpm: result.bpm || prev.bpm,
         lyrics: result.lyrics || prev.lyrics,
         chords: result.chords || prev.chords,
         youtube_url: result.youtubeUrl || prev.youtube_url,
@@ -438,24 +449,51 @@ const ManageSong = () => {
               </div>
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="category" className="text-muted-foreground text-xs font-bold uppercase tracking-wider ml-1">Categoría *</Label>
-              <Select
-                value={formData.category}
-                onValueChange={(value: any) => setFormData({ ...formData, category: value })}
-              >
-                <SelectTrigger className="h-11 bg-muted/50 border-border focus:border-secondary/40 focus:ring-0 rounded-xl pl-3">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent className="bg-card border-border rounded-xl overflow-hidden backdrop-blur-xl">
-                  <SelectItem value="alabanza" className="focus:bg-secondary focus:text-primary py-2 cursor-pointer text-sm">Alabanza</SelectItem>
-                  <SelectItem value="adoracion" className="focus:bg-secondary focus:text-primary py-2 cursor-pointer text-sm">Adoración</SelectItem>
-                  <SelectItem value="especial" className="focus:bg-secondary focus:text-primary py-2 cursor-pointer text-sm">Especial</SelectItem>
-                  <SelectItem value="enganchado" className="focus:bg-secondary focus:text-primary py-2 cursor-pointer text-sm">Enganchado</SelectItem>
-                  <SelectItem value="otro" className="focus:bg-secondary focus:text-primary py-2 cursor-pointer text-sm">Otro</SelectItem>
-                </SelectContent>
-              </Select>
-              {formData.category === 'enganchado' && !editMode && (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="space-y-2">
+                <Label htmlFor="category" className="text-muted-foreground text-xs font-bold uppercase tracking-wider ml-1">Categoría *</Label>
+                <Select
+                  value={formData.category}
+                  onValueChange={(value: any) => setFormData({ ...formData, category: value })}
+                >
+                  <SelectTrigger className="h-11 bg-muted/50 border-border focus:border-secondary/40 focus:ring-0 rounded-xl pl-3">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="bg-card border-border rounded-xl overflow-hidden backdrop-blur-xl">
+                    <SelectItem value="alabanza" className="focus:bg-secondary focus:text-primary py-2 cursor-pointer text-sm">Alabanza</SelectItem>
+                    <SelectItem value="adoracion" className="focus:bg-secondary focus:text-primary py-2 cursor-pointer text-sm">Adoración</SelectItem>
+                    <SelectItem value="especial" className="focus:bg-secondary focus:text-primary py-2 cursor-pointer text-sm">Especial</SelectItem>
+                    <SelectItem value="enganchado" className="focus:bg-secondary focus:text-primary py-2 cursor-pointer text-sm">Enganchado</SelectItem>
+                    <SelectItem value="otro" className="focus:bg-secondary focus:text-primary py-2 cursor-pointer text-sm">Otro</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="key" className="text-muted-foreground text-xs font-bold uppercase tracking-wider ml-1">Tonalidad</Label>
+                <Input
+                  id="key"
+                  value={formData.key}
+                  onChange={(e) => setFormData({ ...formData, key: e.target.value })}
+                  placeholder="Ej: G, Am, D#"
+                  maxLength={12}
+                  className="h-11 bg-muted/50 border-border focus:border-secondary/40 focus:ring-0 rounded-xl pl-3 transition-all"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="bpm" className="text-muted-foreground text-xs font-bold uppercase tracking-wider ml-1">Tempo (BPM)</Label>
+                <Input
+                  id="bpm"
+                  value={formData.bpm}
+                  onChange={(e) => setFormData({ ...formData, bpm: e.target.value })}
+                  placeholder="Ej: 72 BPM"
+                  maxLength={20}
+                  className="h-11 bg-muted/50 border-border focus:border-secondary/40 focus:ring-0 rounded-xl pl-3 transition-all"
+                />
+              </div>
+            </div>
+            {formData.category === 'enganchado' && !editMode && (
                 <motion.div
                   initial={{ opacity: 0, y: -5 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -476,7 +514,6 @@ const ManageSong = () => {
                   </Button>
                 </motion.div>
               )}
-            </div>
 
             {/* AI Assistant Harmonization & Structure Bar */}
             <div className="p-4 rounded-2xl bg-primary/10 border border-primary/20 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">

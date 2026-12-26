@@ -86,47 +86,47 @@ const Canciones = () => {
 
   const categoryStyles = useMemo<Record<string, { badge: string, iconColor: string, gradient: string, glow: string, textHover: string, dot: string, borderFocus: string }>>(() => ({
     alabanza: {
-      badge: "bg-[#0A2540]/80 text-[#3B82F6] border-[#3B82F6]/30",
+      badge: "bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/30",
       iconColor: "text-blue-500",
-      gradient: "from-[#0A192F]/80 via-background to-background",
+      gradient: "from-blue-500/20 via-blue-500/10 to-transparent",
       glow: "hover:shadow-[0_8px_30px_rgba(59,130,246,0.12)]",
-      textHover: "group-hover:text-blue-400",
+      textHover: "group-hover:text-blue-500 dark:group-hover:text-blue-400",
       dot: "bg-blue-500",
       borderFocus: "group-hover:border-blue-500/40"
     },
     adoracion: {
-      badge: "bg-[#2D1B4E]/80 text-[#A855F7] border-[#A855F7]/30",
+      badge: "bg-purple-500/15 text-purple-600 dark:text-purple-400 border-purple-500/30",
       iconColor: "text-purple-500",
-      gradient: "from-[#1F103A]/80 via-background to-background",
+      gradient: "from-purple-500/20 via-purple-500/10 to-transparent",
       glow: "hover:shadow-[0_8px_30px_rgba(168,85,247,0.12)]",
-      textHover: "group-hover:text-purple-400",
+      textHover: "group-hover:text-purple-500 dark:group-hover:text-purple-400",
       dot: "bg-purple-500",
       borderFocus: "group-hover:border-purple-500/40"
     },
     especial: {
-      badge: "bg-[#3D2514]/80 text-[#F59E0B] border-[#F59E0B]/30",
+      badge: "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30",
       iconColor: "text-amber-500",
-      gradient: "from-[#2A180A]/80 via-background to-background",
+      gradient: "from-amber-500/20 via-amber-500/10 to-transparent",
       glow: "hover:shadow-[0_8px_30px_rgba(245,158,11,0.12)]",
-      textHover: "group-hover:text-amber-400",
+      textHover: "group-hover:text-amber-500 dark:group-hover:text-amber-400",
       dot: "bg-amber-500",
       borderFocus: "group-hover:border-amber-500/40"
     },
     otro: {
-      badge: "bg-[#252525]/80 text-[#9CA3AF] border-[#9CA3AF]/30",
-      iconColor: "text-gray-500",
-      gradient: "from-[#151515]/80 via-background to-background",
+      badge: "bg-muted text-muted-foreground border-border",
+      iconColor: "text-muted-foreground",
+      gradient: "from-muted via-muted/60 to-transparent",
       glow: "hover:shadow-[0_8px_30px_rgba(156,163,175,0.12)]",
-      textHover: "group-hover:text-gray-400",
-      dot: "bg-gray-500",
-      borderFocus: "group-hover:border-gray-500/40"
+      textHover: "group-hover:text-foreground",
+      dot: "bg-muted-foreground",
+      borderFocus: "group-hover:border-border"
     },
     enganchado: {
-      badge: "bg-[#064E3B]/80 text-[#10B981] border-[#10B981]/30",
+      badge: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30",
       iconColor: "text-emerald-500",
-      gradient: "from-[#022C22]/80 via-background to-background",
+      gradient: "from-emerald-500/20 via-emerald-500/10 to-transparent",
       glow: "hover:shadow-[0_8px_30px_rgba(16,185,129,0.12)]",
-      textHover: "group-hover:text-emerald-400",
+      textHover: "group-hover:text-emerald-500 dark:group-hover:text-emerald-400",
       dot: "bg-emerald-500",
       borderFocus: "group-hover:border-emerald-500/40"
     },
@@ -310,20 +310,9 @@ const Canciones = () => {
               {visibleSongs.map((song) => {
                 const style = categoryStyles[song.category] || categoryStyles.otro;
                 const isFav = favorites.includes(song.id);
-                
-                // Deterministic beautiful abstract images for covers matching Screen 3
-                const coverImages: Record<string, string> = {
-                  alabanza: "https://images.unsplash.com/photo-1465847899084-d164df4dedc6?q=80&w=200&auto=format&fit=crop",
-                  adoracion: "https://images.unsplash.com/photo-1511192336575-5a79af67a629?q=80&w=200&auto=format&fit=crop",
-                  especial: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?q=80&w=200&auto=format&fit=crop",
-                  enganchado: "https://images.unsplash.com/photo-1498038432885-c6f3f1b912ee?q=80&w=200&auto=format&fit=crop",
-                  otro: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?q=80&w=200&auto=format&fit=crop"
-                };
-                
-                const coverUrl = coverImages[song.category] || coverImages.otro;
 
                 // Tone/Key fallback
-                const songKey = song.key || "G";
+                const songKey = song.key || "—";
 
                 return (
                   <motion.div key={song.id} variants={itemVariants}>
@@ -331,18 +320,13 @@ const Canciones = () => {
                       className="group relative p-4 bg-card backdrop-blur-xl border border-border hover:border-secondary/35 rounded-2xl transition-all duration-300 cursor-pointer overflow-hidden flex items-center justify-between shadow-lg shadow-black/5 dark:shadow-black/30 hover:-translate-y-0.5"
                       onClick={() => navigate(`/canciones/${song.id}`)}
                     >
-                      {/* Left: Album cover & Song details */}
+                      {/* Left: Local Vector Cover & Song details */}
                       <div className="flex items-center gap-4 min-w-0 flex-1">
-                        {/* Song Album Cover */}
-                        <div className="relative w-16 h-16 rounded-xl overflow-hidden flex-shrink-0 border border-border shadow-md">
-                          <img 
-                            src={coverUrl} 
-                            alt={song.title} 
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                          />
+                        <div className={`relative w-14 h-14 rounded-xl overflow-hidden flex-shrink-0 border border-border shadow-sm bg-gradient-to-br ${style.gradient} flex items-center justify-center`}>
+                          <Music className={`w-6 h-6 ${style.iconColor} group-hover:scale-110 transition-transform duration-300`} />
                           {isFav && (
-                            <div className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/60 flex items-center justify-center border border-amber-500/30 backdrop-blur-sm">
-                              <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
+                            <div className="absolute top-1 right-1 w-4 h-4 rounded-full bg-background/80 flex items-center justify-center border border-amber-500/30">
+                              <Star className="w-2.5 h-2.5 fill-amber-500 text-amber-500" />
                             </div>
                           )}
                         </div>
@@ -359,9 +343,14 @@ const Canciones = () => {
                           )}
                           
                           <div className="flex items-center gap-2 pt-1 flex-wrap">
-                            <Badge variant="outline" className={`px-2 py-0.5 font-bold text-[9px] uppercase tracking-wider rounded-full backdrop-blur-md ${style.badge}`}>
+                            <Badge variant="outline" className={`px-2 py-0.5 font-bold text-[9px] uppercase tracking-wider rounded-full ${style.badge}`}>
                               {song.category}
                             </Badge>
+                            {song.status === 'pending' && (
+                              <Badge variant="outline" className="px-2 py-0.5 font-bold text-[9px] uppercase tracking-wider rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30">
+                                Pendiente
+                              </Badge>
+                            )}
                           </div>
                         </div>
                       </div>

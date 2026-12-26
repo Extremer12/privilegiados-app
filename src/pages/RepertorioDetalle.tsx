@@ -43,6 +43,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import * as liveSessionService from '@/services/liveSessionService';
+import { createLiveSession } from '@/services/setlistService';
 
 import { PrintSetlistMode } from '@/components/repertorios/PrintSetlistMode';
 
@@ -302,47 +303,10 @@ const RepertorioDetalle = () => {
   };
 
   const handleStartLive = async () => {
-    if (!setlist) return;
-    
+    if (!setlist || !user) return;
     try {
-      const { data: existingSession } = await supabase
-        .from('live_sessions')
-        .select('id')
-        .eq('setlist_id', setlist.id)
-        .eq('is_active', true)
-        .maybeSingle();
-
-      if (existingSession) {
-        navigate(`/en-vivo/${existingSession.id}`);
-        return;
-      }
-
-      const { data: newSession, error } = await supabase
-        .from('live_sessions')
-        .insert({
-          setlist_id: setlist.id,
-          created_by: user?.id,
-          is_active: true,
-          current_position: 0,
-          started_at: new Date().toISOString(),
-        })
-        .select('id')
-        .single();
-
-      if (error) throw error;
-      
-      try {
-        const participants = await liveSessionService.fetchSetlistParticipants(setlist.id);
-        const validParticipants = participants.filter(p => p.user_id).map(p => ({
-          user_id: p.user_id as string,
-          role: p.role
-        }));
-        await liveSessionService.insertLiveSessionParticipants(newSession.id, validParticipants);
-      } catch (e) {
-        console.error("Error setting up live participants:", e);
-      }
-
-      navigate(`/en-vivo/${newSession.id}`);
+      const session = await createLiveSession(setlist.id, user.id);
+      navigate(`/en-vivo/${session.id}`);
     } catch (error) {
       console.error('Error starting live:', error);
       toast.error('Error al iniciar sesión en vivo');
@@ -415,14 +379,9 @@ const RepertorioDetalle = () => {
               <span className="text-sm font-semibold">Volver</span>
             </Button>
  
-            {/* Title & Stats Banner Card (Screen 1 style) */}
-            <Card className="p-6 md:p-8 bg-card border border-border rounded-3xl shadow-2xl relative overflow-hidden mb-6">
-              {/* Cover background gradient */}
-              <div 
-                className="absolute inset-0 bg-cover bg-center opacity-[0.04] dark:opacity-10 pointer-events-none"
-                style={{ backgroundImage: `url('https://images.unsplash.com/photo-1465847899084-d164df4dedc6?q=80&w=600&auto=format&fit=crop')` }}
-              />
-              <div className="absolute inset-0 bg-gradient-to-r from-background/90 via-background/60 to-transparent pointer-events-none" />
+            {/* Title & Stats Banner Card (Offline-safe gradient) */}
+            <Card className="p-6 md:p-8 bg-gradient-to-br from-secondary/5 via-card to-purple-500/5 border border-border rounded-3xl shadow-xl relative overflow-hidden mb-6">
+              <div className="absolute -top-20 -right-20 w-56 h-56 rounded-full bg-secondary/10 blur-3xl pointer-events-none" />
 
               <div className="relative z-10 flex flex-col gap-6">
                 <div className="flex-1 min-w-0">

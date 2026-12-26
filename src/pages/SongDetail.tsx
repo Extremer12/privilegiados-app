@@ -5,12 +5,13 @@ import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { useUserRole } from "@/hooks/useUserRole";
+import { useGroup } from "@/hooks/useGroupContext";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchSongById } from "@/services/songService";
 import { 
   ArrowLeft, Edit, Trash2, Maximize2, ZoomIn, ZoomOut,
   Printer, Youtube, Star, Music, BadgeInfo, Share2, Sparkles,
-  FileText, Languages, RotateCcw, Volume2
+  FileText, Languages, RotateCcw, Volume2, CheckCircle2, XCircle, Clock
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Loader } from "@/components/ui/loader";
@@ -49,7 +50,8 @@ const SongDetail = () => {
   const queryClient = useQueryClient();
   const { user, loading: authLoading } = useAuth();
   const { isAdmin, isLeader, isModerator } = useUserRole();
-  const isAuthorized = isAdmin || isLeader || isModerator;
+  const { isGroupAdmin, isGroupLeader } = useGroup();
+  const isAuthorized = isAdmin || isLeader || isModerator || isGroupAdmin || isGroupLeader;
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [isOwner, setIsOwner] = useState(false);
   const [showPresentation, setShowPresentation] = useState(false);
@@ -187,6 +189,24 @@ const SongDetail = () => {
         description: error.message,
       });
     }
+  });
+
+  const approveMutation = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase
+        .from("songs")
+        .update({ status: "approved" })
+        .eq("id", id!);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Canción aprobada y publicada en el cancionero");
+      queryClient.invalidateQueries({ queryKey: ["song", id] });
+      queryClient.invalidateQueries({ queryKey: ["songs"] });
+    },
+    onError: (error: any) => {
+      toast.error("No se pudo aprobar la canción", { description: error.message });
+    },
   });
 
   // Calculate transposed and converted content
@@ -395,6 +415,48 @@ const SongDetail = () => {
               <Share2 className="w-4 h-4 mr-2 text-muted-foreground" /> Compartir
             </Button>
           </div>
+
+          {/* Pending Suggestion Approval Banner */}
+          {song.status === "pending" && (
+            <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center shrink-0">
+                  <Clock className="w-5 h-5" />
+                </div>
+                <div>
+                  <p className="text-xs sm:text-sm font-bold text-foreground">
+                    Sugerencia pendiente de aprobación
+                  </p>
+                  <p className="text-[11px] text-muted-foreground">
+                    {isAuthorized
+                      ? "Revisa la letra y acordes antes de aprobarla para todo el grupo."
+                      : "Esta canción fue enviada como sugerencia y está esperando revisión de un líder."}
+                  </p>
+                </div>
+              </div>
+              {isAuthorized && (
+                <div className="flex items-center gap-2 shrink-0">
+                  <Button
+                    onClick={() => approveMutation.mutate()}
+                    disabled={approveMutation.isPending || deleteMutation.isPending}
+                    className="rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs h-10 px-4 gap-1.5"
+                  >
+                    <CheckCircle2 className="w-4 h-4" />
+                    {approveMutation.isPending ? "Aprobando..." : "Aprobar"}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={() => setShowDeleteDialog(true)}
+                    disabled={approveMutation.isPending || deleteMutation.isPending}
+                    className="rounded-xl border-red-500/30 text-red-500 hover:bg-red-500/10 font-bold text-xs h-10 px-4 gap-1.5"
+                  >
+                    <XCircle className="w-4 h-4" />
+                    Rechazar
+                  </Button>
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Assistant Harmonize Banner if missing chords */}
           {(!song.chords || song.chords.trim() === "" || song.chords.trim() === song.lyrics?.trim()) && isAuthorized && (

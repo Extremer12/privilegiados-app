@@ -13,6 +13,7 @@ import { useGroup } from "@/hooks/useGroupContext";
 import { NotificationBell } from "./NotificationBell";
 import { GlobalSearch } from "./GlobalSearch";
 import { usePushNotifications } from "@/hooks/usePushNotifications";
+import { useModalBackHandler } from "@/hooks/useModalBackHandler";
 import { Switch } from "./ui/switch";
 import { Sun, Moon } from "lucide-react";
 
@@ -101,6 +102,8 @@ export const Navigation = () => {
   useEffect(() => {
     setIsMoreOpen(false);
   }, [location.pathname]);
+
+  useModalBackHandler(isMoreOpen, () => setIsMoreOpen(false));
 
   // Prevent background scrolling when bottom sheet is open
   useEffect(() => {
@@ -193,7 +196,7 @@ export const Navigation = () => {
                           className={`flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-bold transition-all ${
                             active
                               ? "bg-secondary/15 text-secondary border border-secondary/20"
-                              : "text-muted-foreground hover:text-foreground hover:bg-white/5"
+                              : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
                           }`}
                         >
                           <Icon className={`w-4 h-4 ${active ? "text-secondary" : "text-muted-foreground"}`} />
@@ -275,10 +278,10 @@ export const Navigation = () => {
                 )}
                 <Icon 
                   className={`w-5.5 h-5.5 transition-transform duration-200 ${
-                    active ? "text-secondary scale-110" : "text-neutral-400 active:scale-95"
+                    active ? "text-secondary scale-110" : "text-muted-foreground active:scale-95"
                   }`} 
                 />
-                <span className={`text-[9px] mt-1 font-bold tracking-wider ${active ? "text-secondary font-black" : "text-neutral-500"}`}>
+                <span className={`text-[9px] mt-1 font-bold tracking-wider ${active ? "text-secondary font-black" : "text-muted-foreground"}`}>
                   {tab.name}
                 </span>
                 {active && (
@@ -292,7 +295,7 @@ export const Navigation = () => {
           <button
             onClick={() => setIsMoreOpen(prev => !prev)}
             className={`relative flex flex-col items-center justify-center w-14 h-12 rounded-xl transition-all duration-200 ${
-              isMoreOpen ? "bg-white/[0.05]" : ""
+              isMoreOpen ? "bg-muted/60" : ""
             }`}
             type="button"
             aria-expanded={isMoreOpen}
@@ -300,10 +303,10 @@ export const Navigation = () => {
           >
             <MoreHorizontal 
               className={`w-5.5 h-5.5 transition-transform duration-300 ${
-                isMoreOpen ? "text-secondary rotate-90 scale-110" : "text-neutral-400"
+                isMoreOpen ? "text-secondary rotate-90 scale-110" : "text-muted-foreground"
               }`} 
             />
-            <span className={`text-[9px] mt-1 font-bold tracking-wider ${isMoreOpen ? "text-secondary font-black" : "text-neutral-500"}`}>
+            <span className={`text-[9px] mt-1 font-bold tracking-wider ${isMoreOpen ? "text-secondary font-black" : "text-muted-foreground"}`}>
               Más
             </span>
           </button>

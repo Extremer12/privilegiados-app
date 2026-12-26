@@ -76,15 +76,51 @@ export const MEMBERSHIP_PLANS: MembershipPlan[] = [
   },
 ];
 
+const TWA_STORAGE_KEY = "privileged_android_twa";
+
+/**
+ * Captures and persists Android Trusted Web Activity (PWABuilder) signals on startup
+ * so OAuth redirects or page reloads never lose the TWA context.
+ */
+export function initTWADetection(): boolean {
+  if (typeof window === "undefined") return false;
+
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const hasTwaParam =
+      params.get("twa") === "1" ||
+      params.get("source") === "twa" ||
+      params.get("android_twa") === "1";
+
+    const detectedNow =
+      hasTwaParam ||
+      document.referrer.startsWith("android-app://") ||
+      "getDigitalGoodsService" in window;
+
+    if (detectedNow) {
+      try {
+        localStorage.setItem(TWA_STORAGE_KEY, "1");
+        sessionStorage.setItem(TWA_STORAGE_KEY, "1");
+      } catch {
+        // Ignore storage quota / privacy mode errors
+      }
+      return true;
+    }
+
+    return (
+      localStorage.getItem(TWA_STORAGE_KEY) === "1" ||
+      sessionStorage.getItem(TWA_STORAGE_KEY) === "1"
+    );
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Detects whether the app is running inside an Android Trusted Web Activity (PWABuilder)
  */
 export function isAndroidTWA(): boolean {
-  if (typeof window === "undefined") return false;
-  return (
-    document.referrer.startsWith("android-app://") ||
-    "getDigitalGoodsService" in window
-  );
+  return initTWADetection();
 }
 
 /**

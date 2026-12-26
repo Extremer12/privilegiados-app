@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Loader } from "@/components/ui/loader";
 import * as liveService from "@/services/liveSessionService";
+import { extractCleanLyrics } from "@/utils/chordTransposer";
 import type { LiveSession, SetlistSong, SetlistCompact } from "@/types";
 
 const EnVivoEspectador = () => {
@@ -252,7 +253,7 @@ const EnVivoEspectador = () => {
               >
                 {currentSong.songs.lyrics ? (
                   <div className="whitespace-pre-line space-y-6">
-                    {currentSong.songs.lyrics}
+                    {extractCleanLyrics(currentSong.songs.lyrics).replace(/^\[.*?\]\s*$/gm, "").trim()}
                   </div>
                 ) : (
                   <div className="text-muted-foreground flex flex-col items-center gap-3">

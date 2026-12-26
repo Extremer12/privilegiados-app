@@ -108,6 +108,9 @@ export default defineConfig(() => ({
       },
       workbox: {
         importScripts: ["/sw-push.js"],
+        cleanupOutdatedCaches: true,
+        navigateFallback: "/index.html",
+        navigateFallbackDenylist: [/^\/api/, /^\/\.well-known/],
         globPatterns: ["**/*.{js,css,html,ico,svg}"],
         globIgnores: ["**/charts-vendor-*.js", "**/Estadisticas-*.js"],
         runtimeCaching: [

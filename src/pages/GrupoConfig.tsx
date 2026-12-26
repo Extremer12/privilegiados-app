@@ -36,6 +36,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
 import { Loader } from "@/components/ui/loader";
+import { isAndroidTWA } from "@/services/mercadoPagoService";
 import type { GroupMember, GroupJoinRequest } from "@/types";
 
 type TabId = "requests" | "members" | "settings";
@@ -198,7 +199,9 @@ const GrupoConfig = () => {
             <div className="flex-1 min-w-0">
               <p className="text-xs font-bold text-foreground">Membresía y Planes</p>
               <p className="text-[11px] text-muted-foreground">
-                Estado del mes de prueba, límites de IA y pagos con Mercado Pago
+                {isAndroidTWA()
+                  ? "Estado del mes de prueba, membresía y límites de IA"
+                  : "Estado del mes de prueba, límites de IA y pagos con Mercado Pago"}
               </p>
             </div>
           </div>

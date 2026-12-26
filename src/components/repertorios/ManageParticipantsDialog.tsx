@@ -10,6 +10,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { useGroup } from '@/hooks/useGroupContext';
+import { useModalBackHandler } from '@/hooks/useModalBackHandler';
 
 interface Profile {
   id: string;
@@ -46,6 +47,8 @@ export function ManageParticipantsDialog({
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [participants, setParticipants] = useState<Participant[]>([]);
+
+  useModalBackHandler(open, () => onOpenChange(false));
 
   useEffect(() => {
     if (open) {

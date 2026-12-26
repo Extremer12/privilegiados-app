@@ -1,8 +1,15 @@
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronLeft, ChevronRight, Music, FileText, Guitar, MonitorPlay } from "lucide-react";
+import { ChevronLeft, ChevronRight, Music, FileText, Guitar, MonitorPlay, ZoomIn, ZoomOut, RotateCcw, Languages } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { useState } from "react";
+import { useState, useEffect, memo } from "react";
+import {
+  transposeChords,
+  convertChordsNotation,
+  extractCleanLyrics,
+  isChordLine,
+  ChordNotation,
+} from "@/utils/chordTransposer";
 import {
   Tooltip,
   TooltipContent,
@@ -24,8 +31,6 @@ interface LyricsDisplayProps {
   nextSong?: SetlistSong;
 }
 
-import { memo } from "react";
-
 export const LyricsDisplay = memo(({
   currentSong,
   currentPosition,
@@ -38,7 +43,14 @@ export const LyricsDisplay = memo(({
   nextSong,
 }: LyricsDisplayProps) => {
   const [viewMode, setViewMode] = useState<"lyrics" | "chords">("lyrics");
+  const [transposeSteps, setTransposeSteps] = useState(0);
+  const [chordNotation, setChordNotation] = useState<ChordNotation>("anglo");
+  const [fontSize, setFontSize] = useState(20);
   const hasControl = canControl || isCreator;
+
+  useEffect(() => {
+    setTransposeSteps(0);
+  }, [currentSong?.songs?.id]);
 
   if (!currentSong) {
     return (
@@ -184,6 +196,88 @@ export const LyricsDisplay = memo(({
                 </div>
               </motion.div>
             </AnimatePresence>
+
+            {/* Local Musician Controls: Transpose, Notation & Font Size */}
+            <div className="mt-4 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
+              {viewMode === "chords" ? (
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setTransposeSteps((p) => p - 1)}
+                    className="h-7 px-2 text-xs font-bold rounded-lg bg-white/5 border-white/10"
+                    aria-label="Bajar medio tono"
+                  >
+                    -1
+                  </Button>
+                  <span className="text-xs font-mono font-bold px-2 text-secondary min-w-[2.2rem] text-center">
+                    {transposeSteps > 0 ? `+${transposeSteps}` : transposeSteps}
+                  </span>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setTransposeSteps((p) => p + 1)}
+                    className="h-7 px-2 text-xs font-bold rounded-lg bg-white/5 border-white/10"
+                    aria-label="Subir medio tono"
+                  >
+                    +1
+                  </Button>
+                  {transposeSteps !== 0 && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => setTransposeSteps(0)}
+                      className="h-7 w-7 rounded-lg text-muted-foreground hover:text-foreground"
+                      title="Restablecer tono"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                    </Button>
+                  )}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setChordNotation((p) => (p === "anglo" ? "latin" : "anglo"))}
+                    className="h-7 px-2.5 text-[11px] font-bold rounded-lg bg-white/5 border-white/10 gap-1 ml-1"
+                    title="Cambiar cifrado Inglés/Español"
+                  >
+                    <Languages className="w-3.5 h-3.5 text-secondary" />
+                    {chordNotation === "anglo" ? "C, D, Em" : "Do, Re, Mim"}
+                  </Button>
+                </div>
+              ) : (
+                <div />
+              )}
+
+              <div className="flex items-center gap-1 bg-white/5 border border-white/10 rounded-lg p-0.5 ml-auto">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setFontSize((p) => Math.max(14, p - 2))}
+                  className="h-7 w-7 rounded-md text-muted-foreground hover:text-foreground"
+                  aria-label="Reducir tamaño"
+                >
+                  <ZoomOut className="w-3.5 h-3.5" />
+                </Button>
+                <span className="text-[11px] font-mono font-bold px-1.5 text-foreground">
+                  {fontSize}px
+                </span>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setFontSize((p) => Math.min(36, p + 2))}
+                  className="h-7 w-7 rounded-md text-muted-foreground hover:text-foreground"
+                  aria-label="Aumentar tamaño"
+                >
+                  <ZoomIn className="w-3.5 h-3.5" />
+                </Button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -199,16 +293,57 @@ export const LyricsDisplay = memo(({
               className="min-h-full"
             >
               {viewMode === "lyrics" ? (
-                <div className="text-foreground text-xl md:text-2xl lg:text-3xl leading-relaxed whitespace-pre-wrap font-medium">
-                  {currentSong.songs.lyrics || (
+                <div
+                  className="text-foreground leading-relaxed whitespace-pre-wrap font-medium"
+                  style={{ fontSize: `${fontSize}px` }}
+                >
+                  {currentSong.songs.lyrics ? (
+                    extractCleanLyrics(currentSong.songs.lyrics)
+                  ) : (
                     <span className="text-muted-foreground italic">
                       No hay letra disponible para esta canción
                     </span>
                   )}
                 </div>
               ) : (
-                <div className="text-foreground text-lg md:text-xl leading-loose whitespace-pre-wrap font-mono">
-                  {currentSong.songs.chords || (
+                <div
+                  className="text-foreground leading-relaxed font-mono overflow-x-auto"
+                  style={{ fontSize: `${Math.max(12, fontSize - 2)}px` }}
+                >
+                  {currentSong.songs.chords ? (
+                    (() => {
+                      const transposed = transposeChords(currentSong.songs.chords, transposeSteps);
+                      const converted =
+                        chordNotation === "latin"
+                          ? convertChordsNotation(transposed, "latin")
+                          : transposed;
+                      return converted.split("\n").map((line, idx) => {
+                        const trimmed = line.trim();
+                        if (!trimmed) return <div key={idx} className="h-3" />;
+                        if (/^\[.*\]$/.test(trimmed)) {
+                          return (
+                            <div key={idx} className="mt-3 mb-1">
+                              <span className="inline-block px-2.5 py-0.5 rounded-lg bg-purple-500/20 text-purple-300 text-xs font-sans font-black uppercase tracking-wider">
+                                {trimmed}
+                              </span>
+                            </div>
+                          );
+                        }
+                        if (isChordLine(line)) {
+                          return (
+                            <div key={idx} className="text-secondary font-black whitespace-pre">
+                              {line}
+                            </div>
+                          );
+                        }
+                        return (
+                          <div key={idx} className="text-foreground font-sans whitespace-pre-wrap">
+                            {line}
+                          </div>
+                        );
+                      });
+                    })()
+                  ) : (
                     <span className="text-muted-foreground italic">
                       No hay acordes disponibles para esta canción
                     </span>

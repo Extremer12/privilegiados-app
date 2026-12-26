@@ -38,6 +38,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useUserRole } from '@/hooks/useUserRole';
 import { useGroup } from '@/hooks/useGroupContext';
 import { supabase } from '@/integrations/supabase/client';
+import { createLiveSession } from '@/services/setlistService';
 import { toast } from 'sonner';
 import { notificationService } from '@/services/notificationService';
 
@@ -106,18 +107,6 @@ const Repertorios = () => {
 
   const handleStartLive = async (setlist: Setlist) => {
     try {
-      const { data: existingSession } = await supabase
-        .from('live_sessions')
-        .select('id')
-        .eq('setlist_id', setlist.id)
-        .eq('is_active', true)
-        .maybeSingle();
-
-      if (existingSession) {
-        navigate(`/en-vivo/${existingSession.id}`);
-        return;
-      }
-
       const isAuthorized = isLeader || isGroupLeader || isGroupAdmin || (setlist.created_by === user?.id);
       if (!isAuthorized) {
         toast.error('Solo los líderes o administradores pueden iniciar un servicio en vivo.');
@@ -129,20 +118,8 @@ const Repertorios = () => {
         return;
       }
 
-      const { data: newSession, error } = await supabase
-        .from('live_sessions')
-        .insert({
-          setlist_id: setlist.id,
-          created_by: user?.id,
-          is_active: true,
-          current_position: 0,
-          started_at: new Date().toISOString(),
-        })
-        .select('id')
-        .single();
+      const session = await createLiveSession(setlist.id, user!.id);
 
-      if (error) throw error;
-      
       try {
         await notificationService.notifyAnnouncement(
           'Culto en vivo iniciado',
@@ -152,8 +129,8 @@ const Repertorios = () => {
       } catch (e) {
         console.error('Error al enviar notificacion', e);
       }
-      
-      navigate(`/en-vivo/${newSession.id}`);
+
+      navigate(`/en-vivo/${session.id}`);
     } catch (error) {
       console.error('Error starting live session:', error);
       toast.error('Error al iniciar la sesión en vivo');

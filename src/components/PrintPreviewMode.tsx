@@ -6,6 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Slider } from "@/components/ui/slider";
 import { Printer, X, Music, Settings2, Eye, EyeOff, Type, AlignLeft, Columns, ALargeSmall } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useModalBackHandler } from "@/hooks/useModalBackHandler";
 
 interface PrintPreviewModeProps {
   title: string;
@@ -21,6 +22,8 @@ export const PrintPreviewMode = ({ title, author, category, content, onClose }: 
   const [layout, setLayout] = useState("1");
   const [align, setAlign] = useState("left");
   const [showControls, setShowControls] = useState(true);
+
+  useModalBackHandler(true, onClose);
 
   // Add fullscreen class to hide main app header
   useEffect(() => {

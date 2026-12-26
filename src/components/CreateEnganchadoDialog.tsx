@@ -18,6 +18,7 @@ import { useGroup } from '@/hooks/useGroupContext';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Song } from '@/types';
+import { useModalBackHandler } from '@/hooks/useModalBackHandler';
 
 interface CreateEnganchadoDialogProps {
   open: boolean;
@@ -38,6 +39,8 @@ export function CreateEnganchadoDialog({
   const [loading, setLoading] = useState(false);
   const [selectedSongs, setSelectedSongs] = useState<Song[]>([]);
   const [title, setTitle] = useState('');
+
+  useModalBackHandler(open, () => onOpenChange(false));
 
   useEffect(() => {
     if (open) {

@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { X, ZoomIn, ZoomOut, Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useModalBackHandler } from "@/hooks/useModalBackHandler";
 
 interface PresentationModeProps {
   lyrics: string;
@@ -11,6 +12,8 @@ interface PresentationModeProps {
 export const PresentationMode = ({ lyrics, title, onClose }: PresentationModeProps) => {
   const [fontSize, setFontSize] = useState(32);
   const [darkMode, setDarkMode] = useState(true);
+
+  useModalBackHandler(true, onClose);
 
   // Add fullscreen class to hide main app header
   useEffect(() => {

@@ -6,6 +6,7 @@ import { Search, Music, ListMusic, Users, X, Command, Loader2, ChevronRight } fr
 import { Input } from "./ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { useGroup } from "@/hooks/useGroupContext";
+import { useModalBackHandler } from "@/hooks/useModalBackHandler";
 
 export const GlobalSearch = () => {
   const { activeGroup } = useGroup();
@@ -13,6 +14,8 @@ export const GlobalSearch = () => {
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
+
+  useModalBackHandler(isOpen, () => setIsOpen(false));
 
   // Keyboard shortcut
   useEffect(() => {

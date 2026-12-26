@@ -34,6 +34,8 @@ import {
 import { useLiveSession } from "@/hooks/useLiveSession";
 import { usePresentationMode } from "@/hooks/usePresentationMode";
 import { useHotkeys } from "@/hooks/useHotkeys";
+import { useModalBackHandler } from "@/hooks/useModalBackHandler";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const EnVivo = () => {
   const { id } = useParams<{ id: string }>();
@@ -75,9 +77,15 @@ const EnVivo = () => {
   } = usePresentationMode();
 
   // 3. UI View States
-  const [activePanel, setActivePanel] = useState<"songs" | "chat" | "participants" | null>("songs");
+  const [activePanel, setActivePanel] = useState<"songs" | "chat" | "participants" | null>(() =>
+    typeof window !== "undefined" && window.innerWidth >= 768 ? "songs" : null
+  );
   const [showEndDialog, setShowEndDialog] = useState(false);
   const [isEnding, setIsEnding] = useState(false);
+  const isMobile = useIsMobile();
+
+  useModalBackHandler(isPresentationMode, closePresentationMode);
+  useModalBackHandler(isMobile && activePanel !== null, () => setActivePanel(null));
 
   useHotkeys({
     'ArrowRight': () => handleNavigateSong("next"),

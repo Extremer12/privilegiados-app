@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Loader2, Mail, Lock, User, ChevronDown, ChevronUp } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -66,6 +67,7 @@ const Auth = () => {
   const [emailLoading, setEmailLoading] = useState(false);
   const [showEmailForm, setShowEmailForm] = useState(false);
   const [isRegister, setIsRegister] = useState(false);
+  const [isForgotPassword, setIsForgotPassword] = useState(false);
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -96,7 +98,32 @@ const Auth = () => {
 
   const handleEmailSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim() || !password) {
+    if (!email.trim()) {
+      toast.error("Ingresa tu correo electrónico");
+      return;
+    }
+
+    if (isForgotPassword) {
+      setEmailLoading(true);
+      try {
+        const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+          redirectTo: `${window.location.origin}/perfil`,
+        });
+        if (error) throw error;
+        toast.success("Correo enviado", {
+          description: "Revisa tu bandeja de entrada para restablecer tu contraseña.",
+        });
+        setIsForgotPassword(false);
+      } catch (error: unknown) {
+        const message = error instanceof Error ? error.message : "No se pudo enviar el correo";
+        toast.error("Error al recuperar contraseña", { description: message });
+      } finally {
+        setEmailLoading(false);
+      }
+      return;
+    }
+
+    if (!password) {
       toast.error("Completa correo y contraseña");
       return;
     }
@@ -213,7 +240,7 @@ const Auth = () => {
                 onSubmit={handleEmailSubmit}
                 className="overflow-hidden rounded-2xl bg-[#0b1120]/90 border border-white/15 backdrop-blur-xl p-4 space-y-3 shadow-2xl"
               >
-                {isRegister && (
+                {isRegister && !isForgotPassword && (
                   <div className="relative">
                     <User className="w-4 h-4 text-white/40 absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <Input
@@ -240,19 +267,21 @@ const Auth = () => {
                   />
                 </div>
 
-                <div className="relative">
-                  <Lock className="w-4 h-4 text-white/40 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <Input
-                    type="password"
-                    placeholder="Contraseña"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                    minLength={6}
-                    className="pl-10 h-11 bg-white/5 border-white/10 text-white placeholder:text-white/40 rounded-xl"
-                    autoComplete={isRegister ? "new-password" : "current-password"}
-                  />
-                </div>
+                {!isForgotPassword && (
+                  <div className="relative">
+                    <Lock className="w-4 h-4 text-white/40 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <Input
+                      type="password"
+                      placeholder="Contraseña"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      required
+                      minLength={6}
+                      className="pl-10 h-11 bg-white/5 border-white/10 text-white placeholder:text-white/40 rounded-xl"
+                      autoComplete={isRegister ? "new-password" : "current-password"}
+                    />
+                  </div>
+                )}
 
                 <Button
                   type="submit"
@@ -261,6 +290,8 @@ const Auth = () => {
                 >
                   {emailLoading ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : isForgotPassword ? (
+                    "Enviar enlace de recuperación"
                   ) : isRegister ? (
                     "Crear cuenta"
                   ) : (
@@ -268,15 +299,34 @@ const Auth = () => {
                   )}
                 </Button>
 
-                <button
-                  type="button"
-                  onClick={() => setIsRegister((prev) => !prev)}
-                  className="w-full text-center text-xs text-white/70 hover:text-white font-semibold pt-1"
-                >
-                  {isRegister
-                    ? "¿Ya tienes cuenta? Inicia sesión aquí"
-                    : "¿No tienes cuenta? Regístrate con tu correo"}
-                </button>
+                <div className="flex flex-col gap-1.5 pt-1">
+                  {!isRegister && !isForgotPassword && (
+                    <button
+                      type="button"
+                      onClick={() => setIsForgotPassword(true)}
+                      className="w-full text-center text-xs text-secondary/90 hover:text-secondary font-semibold"
+                    >
+                      ¿Olvidaste tu contraseña?
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (isForgotPassword) {
+                        setIsForgotPassword(false);
+                      } else {
+                        setIsRegister((prev) => !prev);
+                      }
+                    }}
+                    className="w-full text-center text-xs text-white/70 hover:text-white font-semibold"
+                  >
+                    {isForgotPassword
+                      ? "Volver a iniciar sesión"
+                      : isRegister
+                      ? "¿Ya tienes cuenta? Inicia sesión aquí"
+                      : "¿No tienes cuenta? Regístrate con tu correo"}
+                  </button>
+                </div>
               </motion.form>
             )}
           </AnimatePresence>
