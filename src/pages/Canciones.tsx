@@ -317,37 +317,36 @@ const Canciones = () => {
                 return (
                   <motion.div key={song.id} variants={itemVariants}>
                     <Card 
-                      className="group relative p-4 bg-card backdrop-blur-xl border border-border hover:border-secondary/35 rounded-2xl transition-all duration-300 cursor-pointer overflow-hidden flex items-center justify-between shadow-lg shadow-black/5 dark:shadow-black/30 hover:-translate-y-0.5"
+                      className="card-interactive group relative p-4 rounded-2xl cursor-pointer overflow-hidden flex items-center justify-between gap-3"
                       onClick={() => navigate(`/canciones/${song.id}`)}
                     >
                       {/* Left: Local Vector Cover & Song details */}
-                      <div className="flex items-center gap-4 min-w-0 flex-1">
-                        <div className={`relative w-14 h-14 rounded-xl overflow-hidden flex-shrink-0 border border-border shadow-sm bg-gradient-to-br ${style.gradient} flex items-center justify-center`}>
-                          <Music className={`w-6 h-6 ${style.iconColor} group-hover:scale-110 transition-transform duration-300`} />
+                      <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                        <div className={`relative w-12 h-12 rounded-xl overflow-hidden flex-shrink-0 border border-border/70 bg-gradient-to-br ${style.gradient} flex items-center justify-center`}>
+                          <Music className={`w-5 h-5 ${style.iconColor} group-hover:scale-110 transition-transform duration-200`} />
                           {isFav && (
-                            <div className="absolute top-1 right-1 w-4 h-4 rounded-full bg-background/80 flex items-center justify-center border border-amber-500/30">
+                            <div className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-background flex items-center justify-center border border-amber-500/40 shadow-sm">
                               <Star className="w-2.5 h-2.5 fill-amber-500 text-amber-500" />
                             </div>
                           )}
                         </div>
 
                         {/* Details */}
-                        <div className="min-w-0 space-y-1">
-                          <h3 className="font-black text-[17px] tracking-tight leading-tight text-foreground group-hover:text-secondary transition-colors truncate">
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <h3 className="font-bold text-base tracking-tight leading-snug text-foreground group-hover:text-secondary transition-colors truncate">
                             {song.title}
                           </h3>
-                          {song.author && (
-                            <p className="text-xs text-muted-foreground font-bold truncate">
-                              {song.author}
-                            </p>
-                          )}
-                          
-                          <div className="flex items-center gap-2 pt-1 flex-wrap">
-                            <Badge variant="outline" className={`px-2 py-0.5 font-bold text-[9px] uppercase tracking-wider rounded-full ${style.badge}`}>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            {song.author && (
+                              <span className="text-xs text-muted-foreground font-medium truncate max-w-[160px] sm:max-w-[220px]">
+                                {song.author}
+                              </span>
+                            )}
+                            <Badge variant="outline" className={`px-2 py-0 font-semibold text-[10px] uppercase tracking-wider rounded-md ${style.badge}`}>
                               {song.category}
                             </Badge>
                             {song.status === 'pending' && (
-                              <Badge variant="outline" className="px-2 py-0.5 font-bold text-[9px] uppercase tracking-wider rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30">
+                              <Badge variant="outline" className="px-2 py-0 font-semibold text-[10px] uppercase tracking-wider rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30">
                                 Pendiente
                               </Badge>
                             )}
@@ -355,22 +354,14 @@ const Canciones = () => {
                         </div>
                       </div>
 
-                      {/* Right: Discreet Tono badge and ellipse button */}
-                      <div className="flex items-center gap-3.5 flex-shrink-0">
-                        {/* Small elegant gold-bordered Tone badge */}
-                        <div className="flex flex-col items-center justify-center w-11 h-11 rounded-full border border-secondary/35 bg-background shadow-inner flex-shrink-0">
-                          <span className="text-sm font-black text-secondary leading-none">
-                            {songKey}
-                          </span>
-                          <span className="text-[7.5px] font-black uppercase text-muted-foreground tracking-wider mt-0.5 leading-none">
-                            Tono
-                          </span>
-                        </div>
-
-                        {/* Arrow or actions */}
-                        <div className="w-8 h-8 rounded-full bg-muted/50 group-hover:bg-muted flex items-center justify-center text-muted-foreground group-hover:text-foreground transition-all">
-                          <ChevronRight className="w-4 h-4" />
-                        </div>
+                      {/* Right: Single Clean Key Pill */}
+                      <div className="flex flex-col items-center justify-center min-w-[44px] h-11 px-2 rounded-xl border border-secondary/30 bg-secondary/10 flex-shrink-0">
+                        <span className="text-sm font-extrabold text-secondary leading-none">
+                          {songKey}
+                        </span>
+                        <span className="text-[8px] font-bold uppercase text-muted-foreground tracking-wider mt-1 leading-none">
+                          Tono
+                        </span>
                       </div>
                     </Card>
                   </motion.div>

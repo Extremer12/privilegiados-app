@@ -71,13 +71,13 @@ export const Navigation = () => {
 
   // Secondary options tucked inside "Más" bottom sheet
   const moreOptions = [
-    { name: "Membresía", path: "/membresia", icon: Crown },
-    { name: "Eventos", path: "/eventos", icon: CalendarDays },
-    { name: "Miembros", path: "/miembros", icon: Users },
-    { name: "Estadísticas", path: "/estadisticas", icon: BarChart3 },
-    { name: "Mis Grupos", path: "/grupos", icon: Music },
-    ...(isGroupAdmin && activeGroup ? [{ name: "Config Grupo", path: `/grupos/${activeGroup.id}/config`, icon: Users }] : []),
-    { name: "Mi Perfil", path: "/perfil", icon: User },
+    { name: "Membresía", path: "/membresia", icon: Crown, iconColor: "text-amber-500", iconBg: "bg-amber-500/15" },
+    { name: "Eventos", path: "/eventos", icon: CalendarDays, iconColor: "text-emerald-500", iconBg: "bg-emerald-500/15" },
+    { name: "Miembros", path: "/miembros", icon: Users, iconColor: "text-sky-500", iconBg: "bg-sky-500/15" },
+    { name: "Estadísticas", path: "/estadisticas", icon: BarChart3, iconColor: "text-indigo-500", iconBg: "bg-indigo-500/15" },
+    { name: "Mis Grupos", path: "/grupos", icon: Music, iconColor: "text-rose-500", iconBg: "bg-rose-500/15" },
+    ...(isGroupAdmin && activeGroup ? [{ name: "Config Grupo", path: `/grupos/${activeGroup.id}/config`, icon: Users, iconColor: "text-violet-500", iconBg: "bg-violet-500/15" }] : []),
+    { name: "Mi Perfil", path: "/perfil", icon: User, iconColor: "text-secondary", iconBg: "bg-secondary/15" },
   ];
 
   const isActive = (path: string) => {
@@ -122,27 +122,38 @@ export const Navigation = () => {
   return (
     <>
       {/* HEADER BAR (Desktop & Mobile Top Slim Bar) */}
-      <header className="fixed top-0 left-0 right-0 z-30 bg-background/75 backdrop-blur-2xl border-b border-border safe-top">
+      <header className="fixed top-0 left-0 right-0 z-30 bg-background/80 backdrop-blur-2xl border-b border-border/70 safe-top">
         <nav className="container mx-auto px-4 lg:px-8">
-          <div className="flex items-center justify-between h-16 md:h-20">
-            {/* Logo and Branding */}
-            <Link to="/" className="flex items-center space-x-3 group">
-              <motion.div
-                whileHover={{ scale: 1.05, rotate: 3 }}
-                whileTap={{ scale: 0.95 }}
-                className="relative"
-              >
-                <div className="absolute inset-0 bg-secondary/10 rounded-full blur-lg" />
-                <img
-                  src="/logo.jpg"
-                  alt="Privilegiados"
-                  className="h-10 w-10 md:h-12 md:w-12 object-cover relative z-10 rounded-full border border-white/10"
-                />
-              </motion.div>
-              <span className="hidden sm:block font-black tracking-[0.1em] text-sm md:text-base text-foreground uppercase group-hover:text-secondary transition-colors">
-                Privilegiados
-              </span>
-            </Link>
+          <div className="flex items-center justify-between h-16">
+            {/* Logo, Brand and Active Group Pill */}
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Link to="/" className="flex items-center gap-2.5 group shrink-0">
+                <motion.div
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className="relative"
+                >
+                  <img
+                    src="/logo.jpg"
+                    alt="Privilegiados"
+                    className="h-9 w-9 object-cover rounded-xl border border-border/80 shadow-sm"
+                  />
+                </motion.div>
+                <span className="hidden sm:block font-extrabold tracking-wide text-sm text-foreground uppercase group-hover:text-secondary transition-colors">
+                  Privilegiados
+                </span>
+              </Link>
+              {activeGroup && (
+                <Link
+                  to="/grupos"
+                  className="hidden xs:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-muted/70 hover:bg-muted border border-border/60 text-[11px] font-semibold text-muted-foreground hover:text-foreground transition-colors truncate max-w-[140px] sm:max-w-[180px]"
+                  title={activeGroup.name}
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+                  <span className="truncate">{activeGroup.name}</span>
+                </Link>
+              )}
+            </div>
 
             {/* Desktop Navigation Links */}
             <div className="hidden md:flex items-center space-x-1">
@@ -191,13 +202,13 @@ export const Navigation = () => {
                         <Link
                           key={opt.path}
                           to={opt.path}
-                          className={`flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-bold transition-all ${
+                          className={`flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
                             active
                               ? "bg-secondary/15 text-secondary border border-secondary/20"
                               : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
                           }`}
                         >
-                          <Icon className={`w-4 h-4 ${active ? "text-secondary" : "text-muted-foreground"}`} />
+                          <Icon className={`w-4 h-4 ${active ? "text-secondary" : opt.iconColor}`} />
                           <span>{opt.name}</span>
                         </Link>
                       );
@@ -207,34 +218,34 @@ export const Navigation = () => {
               </Popover>
             </div>
 
-            {/* Actions (Search, Notification Bell, Profile) */}
-            <div className="flex items-center gap-2 sm:gap-3">
+            {/* Actions (Search, Theme, Notification Bell, Profile) */}
+            <div className="flex items-center gap-2">
               {user && <GlobalSearch />}
               {user && (
                 <Button
                   variant="ghost"
                   size="icon"
                   onClick={toggleTheme}
-                  className="w-10 h-10 rounded-xl bg-muted/40 hover:bg-secondary/15 text-muted-foreground hover:text-secondary border border-border transition-all"
+                  className="w-9 h-9 rounded-xl bg-muted/50 hover:bg-secondary/15 text-muted-foreground hover:text-secondary border border-border/70 transition-all"
                   title={theme === "dark" ? "Activar Modo Claro" : "Activar Modo Oscuro"}
                   aria-label={theme === "dark" ? "Activar Modo Claro" : "Activar Modo Oscuro"}
                 >
-                  {theme === "dark" ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+                  {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
                 </Button>
               )}
               {user && <NotificationBell />}
               
-              {/* Premium Avatar Header Button */}
+              {/* Avatar Header Button */}
               {user ? (
                 <Link to="/perfil" className="flex items-center">
                   <motion.div 
                     whileHover={{ scale: 1.05 }} 
                     whileTap={{ scale: 0.95 }}
-                    className="relative p-0.5 rounded-full bg-gradient-to-br from-secondary/40 via-transparent to-secondary/10 border border-secondary/25"
+                    className="relative p-0.5 rounded-xl bg-gradient-to-br from-secondary/40 via-transparent to-secondary/10 border border-secondary/25"
                   >
-                    <Avatar className="w-9 h-9 border-2 border-background object-cover">
+                    <Avatar className="w-8 h-8 rounded-[10px] border border-background object-cover">
                       <AvatarImage src={profile?.avatar_url || undefined} className="object-cover" />
-                      <AvatarFallback className="bg-secondary/20 text-secondary font-black text-xs uppercase">
+                      <AvatarFallback className="bg-secondary/20 text-secondary font-bold text-xs uppercase rounded-[10px]">
                         {profile?.full_name?.charAt(0) || "P"}
                       </AvatarFallback>
                     </Avatar>
@@ -243,7 +254,7 @@ export const Navigation = () => {
               ) : (
                 <Link to="/auth" className="hidden md:block">
                   <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
-                    <Button variant="hero" size="default" className="rounded-xl h-10 px-5">
+                    <Button variant="hero" size="default" className="rounded-xl h-9 px-5">
                       Iniciar Sesión
                     </Button>
                   </motion.div>
@@ -256,7 +267,7 @@ export const Navigation = () => {
 
       {/* FLOATING BOTTOM NAVIGATION BAR (Mobile Only) */}
       {user && (
-        <nav className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-4 right-4 z-40 md:hidden bg-background/85 backdrop-blur-2xl border border-border shadow-2xl rounded-2xl px-2 py-2 flex items-center justify-around shadow-black/20 dark:shadow-black/60">
+        <nav className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-4 right-4 z-40 md:hidden surface-glass rounded-2xl px-1.5 py-1.5 grid grid-cols-5 items-center gap-1 shadow-xl shadow-black/15 dark:shadow-black/50">
           {mainTabs.map((tab) => {
             const Icon = tab.icon;
             const active = isActive(tab.path) && !isMoreOpen;
@@ -264,27 +275,24 @@ export const Navigation = () => {
               <button
                 key={tab.path}
                 onClick={(e) => handleNavigation(tab.path, e)}
-                className="relative flex flex-col items-center justify-center w-14 h-12 rounded-xl transition-all duration-200"
+                className="relative flex flex-col items-center justify-center h-12 rounded-xl transition-all duration-200"
                 type="button"
               >
                 {active && (
                   <motion.div
-                    className="absolute inset-0 bg-secondary/10 rounded-xl"
+                    className="absolute inset-0 bg-secondary/12 border border-secondary/20 rounded-xl"
                     layoutId="active-bottom-indicator"
-                    transition={{ type: "spring", stiffness: 350, damping: 28 }}
+                    transition={{ type: "spring", stiffness: 360, damping: 28 }}
                   />
                 )}
                 <Icon 
-                  className={`w-5.5 h-5.5 transition-transform duration-200 ${
-                    active ? "text-secondary scale-110" : "text-muted-foreground active:scale-95"
+                  className={`w-5 h-5 relative z-10 transition-transform duration-200 ${
+                    active ? "text-secondary scale-105" : "text-muted-foreground active:scale-95"
                   }`} 
                 />
-                <span className={`text-[9px] mt-1 font-bold tracking-wider ${active ? "text-secondary font-black" : "text-muted-foreground"}`}>
+                <span className={`text-[10px] mt-0.5 relative z-10 font-semibold tracking-tight ${active ? "text-secondary font-bold" : "text-muted-foreground"}`}>
                   {tab.name}
                 </span>
-                {active && (
-                  <span className="absolute -bottom-0.5 w-1 h-1 rounded-full bg-secondary shadow-lg shadow-secondary" />
-                )}
               </button>
             );
           })}
@@ -292,19 +300,19 @@ export const Navigation = () => {
           {/* "Más" Toggle Button */}
           <button
             onClick={() => setIsMoreOpen(prev => !prev)}
-            className={`relative flex flex-col items-center justify-center w-14 h-12 rounded-xl transition-all duration-200 ${
-              isMoreOpen ? "bg-muted/60" : ""
+            className={`relative flex flex-col items-center justify-center h-12 rounded-xl transition-all duration-200 ${
+              isMoreOpen ? "bg-secondary/12 border border-secondary/20" : ""
             }`}
             type="button"
             aria-expanded={isMoreOpen}
             aria-label="Ver más opciones"
           >
             <MoreHorizontal 
-              className={`w-5.5 h-5.5 transition-transform duration-300 ${
-                isMoreOpen ? "text-secondary rotate-90 scale-110" : "text-muted-foreground"
+              className={`w-5 h-5 transition-transform duration-300 ${
+                isMoreOpen ? "text-secondary rotate-90 scale-105" : "text-muted-foreground"
               }`} 
             />
-            <span className={`text-[9px] mt-1 font-bold tracking-wider ${isMoreOpen ? "text-secondary font-black" : "text-muted-foreground"}`}>
+            <span className={`text-[10px] mt-0.5 font-semibold tracking-tight ${isMoreOpen ? "text-secondary font-bold" : "text-muted-foreground"}`}>
               Más
             </span>
           </button>
@@ -366,8 +374,8 @@ export const Navigation = () => {
                       }`}
                       type="button"
                     >
-                      <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${active ? "bg-secondary/20" : "bg-muted/50"}`}>
-                        <Icon className="w-4.5 h-4.5" />
+                      <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${active ? "bg-secondary/20" : option.iconBg}`}>
+                        <Icon className={`w-4.5 h-4.5 ${active ? "text-secondary" : option.iconColor}`} />
                       </div>
                       <span className="text-sm font-bold">{option.name}</span>
                     </button>

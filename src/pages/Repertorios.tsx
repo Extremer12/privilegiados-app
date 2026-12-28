@@ -251,44 +251,6 @@ const Repertorios = () => {
             </Button>
           </motion.div>
 
-          {/* Próximos servicios */}
-          {upcomingSetlists.length > 0 && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
-              className="mb-8"
-            >
-              <h2 className="text-xs uppercase tracking-widest font-bold mb-3 text-muted-foreground/60 px-1">
-                Próximos Servicios
-              </h2>
-              <div className="flex gap-3 overflow-x-auto pb-3 no-scrollbar -mx-1 px-1">
-                {upcomingSetlists.map(setlist => (
-                  <Card 
-                    key={setlist.id}
-                    className="shrink-0 w-60 cursor-pointer rounded-xl border-border bg-card hover:bg-muted/30 hover:border-secondary/30 transition-all duration-300 active:scale-[0.98]"
-                    onClick={() => navigate(`/repertorios/${setlist.id}`)}
-                  >
-                    <CardContent className="p-5">
-                      <div className="flex items-center gap-2 mb-3">
-                        <div className="w-2 h-2 rounded-full bg-secondary" />
-                        <span className="text-xs font-bold text-secondary capitalize">
-                          {format(new Date(setlist.service_date), "EEEE d", { locale: es })}
-                        </span>
-                      </div>
-                      <p className="font-semibold text-lg text-foreground truncate mb-1">
-                        {setlist.title}
-                      </p>
-                      <p className="text-xs text-muted-foreground font-medium">
-                        {setlist.songsCount} canciones
-                      </p>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            </motion.div>
-          )}
-
           {/* Filter Tabs - Mobile optimized */}
           <div className="flex overflow-x-auto no-scrollbar gap-2 pb-2 mb-6">
             {filterTabs.map(tab => {

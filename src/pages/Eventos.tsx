@@ -471,38 +471,43 @@ const EventCard = ({ event, isAdmin, currentUserId, onDelete, isToday, isPast }:
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
+      initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      className={`group relative overflow-hidden rounded-2xl border transition-all duration-300 ${
+      className={`group relative overflow-hidden rounded-2xl transition-all duration-200 ${
         isToday 
-          ? 'bg-secondary/10 border-secondary/20 p-5' 
+          ? 'surface-glass border-secondary/40 ring-1 ring-secondary/20 p-5' 
           : isPast
-            ? 'bg-muted/50 border-border p-4 opacity-50'
-            : 'bg-card border-border p-4 hover:bg-muted/50 hover:border-border'
+            ? 'bg-muted/40 border border-border/60 p-4 opacity-55'
+            : 'card-interactive p-4'
       }`}
     >
-      <div className="flex gap-4">
-        {/* Date Box - Compact */}
-        <div className={`flex flex-col items-center justify-center min-w-[50px] h-[50px] rounded-xl ${
+      <div className="flex items-center gap-4">
+        {/* Date Box - Semantic Color */}
+        <div className={`flex flex-col items-center justify-center min-w-[52px] h-[52px] rounded-xl border ${
           isToday 
-            ? 'bg-secondary text-primary' 
-            : 'bg-muted text-muted-foreground'
+            ? 'bg-secondary text-primary-foreground border-secondary' 
+            : `${typeColor}`
         }`}>
-          <span className="text-[8px] font-black uppercase tracking-widest opacity-60">{format(date, "MMM", { locale: es })}</span>
-          <span className="text-lg font-black tracking-tighter">{format(date, "d")}</span>
+          <span className="text-[9px] font-bold uppercase tracking-wider opacity-85 leading-none">{format(date, "MMM", { locale: es })}</span>
+          <span className="text-lg font-extrabold tracking-tight leading-tight mt-0.5">{format(date, "d")}</span>
         </div>
 
         {/* Info */}
-        <div className="flex-1 min-w-0 space-y-1.5">
+        <div className="flex-1 min-w-0 space-y-1">
           <div className="flex items-start justify-between gap-2">
-            <div className="space-y-0.5">
+            <div className="space-y-0.5 min-w-0">
               <div className="flex items-center gap-2">
-                <span className={`text-[9px] font-black uppercase tracking-wider ${isToday ? 'text-secondary' : 'text-muted-foreground'}`}>
+                <span className={`text-[10px] font-bold uppercase tracking-wider ${isToday ? 'text-secondary' : 'text-muted-foreground'}`}>
                   {EVENT_TYPE_LABELS[event.event_type]}
                 </span>
-                {isToday && <span className="w-1 h-1 rounded-full bg-secondary animate-pulse" />}
+                {isToday && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-secondary/15 text-secondary text-[9px] font-bold uppercase">
+                    <span className="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse" />
+                    En curso
+                  </span>
+                )}
               </div>
-              <h3 className="font-bold text-sm text-foreground tracking-tight truncate">
+              <h3 className="font-bold text-sm sm:text-base text-foreground tracking-tight truncate">
                 {event.title}
               </h3>
             </div>
@@ -514,36 +519,27 @@ const EventCard = ({ event, isAdmin, currentUserId, onDelete, isToday, isPast }:
                   e.stopPropagation();
                   onDelete();
                 }}
-                className="text-muted-foreground/30 hover:text-destructive hover:bg-destructive/10 h-7 w-7 rounded-lg transition-all"
+                className="text-muted-foreground/50 hover:text-destructive hover:bg-destructive/10 h-8 w-8 rounded-xl transition-all shrink-0"
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </Button>
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 pt-1">
-            <div className="flex items-center gap-1.5 text-[10px] font-bold text-muted-foreground/60">
-              <Clock className="w-3 h-3" />
-              {format(date, "HH:mm")}
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
+              <Clock className="w-3 h-3 text-secondary/80" />
+              {format(date, "HH:mm")} hrs
             </div>
             {event.location && (
-              <div className="flex items-center gap-1.5 text-[10px] font-bold text-muted-foreground/60 truncate">
-                <MapPin className="w-3 h-3" />
+              <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground truncate">
+                <MapPin className="w-3 h-3 text-secondary/80 shrink-0" />
                 <span className="truncate">{event.location}</span>
               </div>
             )}
           </div>
         </div>
       </div>
-      
-      {isToday && (
-        <div className="absolute top-4 right-4">
-          <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary/20 border border-secondary/30">
-            <div className="w-2 h-2 rounded-full bg-secondary animate-ping" />
-            <span className="text-[10px] font-black uppercase tracking-widest text-secondary">En curso</span>
-          </div>
-        </div>
-      )}
     </motion.div>
   );
 };

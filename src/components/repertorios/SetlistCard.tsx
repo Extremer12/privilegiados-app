@@ -65,114 +65,109 @@ export function SetlistCard({
 
   return (
     <Card 
-      className={`relative overflow-hidden rounded-2xl border transition-all duration-300 hover:border-secondary/35 shadow-lg shadow-black/5 dark:shadow-black/30 hover:-translate-y-0.5 ${
+      className={`card-interactive relative overflow-hidden rounded-2xl ${
         isToday 
-          ? 'border-secondary/60 bg-card text-card-foreground shadow-2xl shadow-secondary/10' 
-          : 'border-border bg-card text-card-foreground'
+          ? 'border-secondary/60 ring-1 ring-secondary/20' 
+          : ''
       }`}
     >
-      {/* Background Gradient Accent */}
-      <div className={`absolute top-0 right-0 w-32 h-32 bg-gradient-to-br ${status.gradient} blur-2xl opacity-50`} />
-      
-      <CardContent className="p-5 relative z-10">
-        <div className="flex flex-col gap-4">
-          {/* Header Section */}
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex flex-col gap-1 min-w-0 flex-1">
-              <div className="flex items-center gap-2 flex-wrap">
-                <Badge className={`${status.bgColor} ${status.color} border ${status.borderColor} rounded-full px-2.5 py-0.5 text-[9px] font-black uppercase tracking-wider whitespace-nowrap`}>
-                  <StatusIcon className="w-3 h-3 mr-1.5" />
-                  {status.label}
+      <CardContent className="p-5 relative z-10 flex flex-col gap-4">
+        {/* Row 1: Status & Song Count */}
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex flex-col gap-1.5 min-w-0 flex-1">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <Badge className={`${status.bgColor} ${status.color} border ${status.borderColor} rounded-lg px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider whitespace-nowrap`}>
+                <StatusIcon className="w-3 h-3 mr-1" />
+                {status.label}
+              </Badge>
+              {isToday && (
+                <Badge className="bg-secondary text-primary-foreground font-bold px-2 py-0.5 rounded-lg text-[10px] whitespace-nowrap">
+                  HOY
                 </Badge>
-                {isToday && (
-                  <Badge className="bg-secondary text-primary-foreground font-black px-2.5 py-0.5 rounded-full text-[9px] animate-pulse whitespace-nowrap">
-                    HOY
-                  </Badge>
-                )}
-                {isCompleted && avgRating !== undefined && (
-                  <Badge className="bg-secondary/10 text-secondary border-secondary/20 font-black px-2.5 py-0.5 rounded-full text-[9px] flex items-center gap-1 whitespace-nowrap">
-                    <Star className="w-2.5 h-2.5 fill-secondary" />
-                    {avgRating.toFixed(1)}
-                  </Badge>
-                )}
-              </div>
-              <h3 className="text-lg sm:text-xl font-black tracking-tight text-foreground leading-tight mt-1 line-clamp-2">
-                {setlist.title}
-              </h3>
+              )}
+              {isCompleted && avgRating !== undefined && (
+                <Badge className="bg-secondary/10 text-secondary border-secondary/25 font-bold px-2 py-0.5 rounded-lg text-[10px] flex items-center gap-1 whitespace-nowrap">
+                  <Star className="w-2.5 h-2.5 fill-secondary" />
+                  {avgRating.toFixed(1)}
+                </Badge>
+              )}
             </div>
-            
-            <div className="shrink-0">
-              <div className="bg-muted rounded-xl p-2 border border-border flex flex-col items-center min-w-[40px]">
-                <span className="text-base font-black text-secondary leading-none">{songsCount}</span>
-                <Music className="w-3 h-3 text-secondary/60 mt-1" />
-              </div>
-            </div>
+            <h3 className="text-base sm:text-lg font-extrabold tracking-tight text-foreground leading-snug line-clamp-1">
+              {setlist.title}
+            </h3>
           </div>
-  
-          {/* Date & Info Row */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 py-3 border-y border-border">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-muted flex items-center justify-center shrink-0">
-                <Calendar className="w-4.5 h-4.5 text-secondary" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="text-[9px] uppercase font-bold text-muted-foreground/60 tracking-widest">Fecha</p>
-                <p className="text-xs font-bold text-foreground/90 capitalize truncate">
-                  {format(serviceDate, "EEEE d 'de' MMMM", { locale: es })}
-                </p>
-              </div>
-            </div>
-            {setlist.service_director && (
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-muted flex items-center justify-center shrink-0">
-                  <User className="w-4.5 h-4.5 text-purple-400" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="text-[9px] uppercase font-bold text-muted-foreground/60 tracking-widest">Director</p>
-                  <p className="text-xs font-bold text-foreground/90 truncate">{setlist.service_director}</p>
-                </div>
-              </div>
-            )}
+          
+          <div className="shrink-0 bg-muted/70 rounded-xl px-2.5 py-1.5 border border-border/70 flex flex-col items-center min-w-[44px]">
+            <span className="text-sm font-extrabold text-secondary leading-none">{songsCount}</span>
+            <span className="text-[8px] font-bold uppercase text-muted-foreground mt-0.5">Temas</span>
           </div>
-  
-          {/* Secondary Info */}
-          {setlist.preacher && (
-            <div className="flex items-center gap-2 px-3 py-2 bg-muted/30 rounded-xl border border-border">
-              <Mic className="w-3.5 h-3.5 text-secondary/80 shrink-0" />
-              <p className="text-[11px] font-semibold text-muted-foreground truncate">
-                <span className="text-secondary/60 mr-1">Palabra:</span> {setlist.preacher}
+        </div>
+
+        {/* Row 2: Date & Director Metadata */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 py-2.5 border-y border-border/70">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-lg bg-amber-500/12 border border-amber-500/20 flex items-center justify-center shrink-0">
+              <Calendar className="w-4 h-4 text-amber-500" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-[9px] uppercase font-bold text-muted-foreground tracking-wider">Fecha</p>
+              <p className="text-xs font-semibold text-foreground capitalize truncate">
+                {format(serviceDate, "EEE d 'de' MMM", { locale: es })}
               </p>
             </div>
-          )}
-  
-          {/* Actions */}
-          <div className="flex items-center gap-2 mt-2">
-            <div className="flex gap-2 flex-1">
-              <Button
-                onClick={onView}
-                className="flex-1 h-10 rounded-xl bg-muted hover:bg-muted/80 text-foreground font-bold text-xs transition-all border border-border"
-              >
-                <Eye className="w-4 h-4 mr-1.5" />
-                <span>Detalles</span>
-              </Button>
-              
-              <Button
-                onClick={onStartLive}
-                disabled={isCompleted || songsCount === 0}
-                className={`flex-[1.2] h-10 rounded-xl bg-secondary text-primary-foreground font-black text-xs shadow-md transition-all active:scale-95 ${
-                  isCompleted 
-                    ? 'bg-muted text-muted-foreground shadow-none border border-border' 
-                    : songsCount === 0 
-                      ? 'opacity-50 cursor-not-allowed shadow-none' 
-                      : 'hover:opacity-90 shadow-secondary/10'
-                }`}
-              >
-                <Play className="w-4 h-4 mr-1.5 fill-current" />
-                {isCompleted ? 'FINAL' : 'VIVO'}
-              </Button>
+          </div>
+          {setlist.service_director ? (
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-lg bg-indigo-500/12 border border-indigo-500/20 flex items-center justify-center shrink-0">
+                <User className="w-4 h-4 text-indigo-500" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-[9px] uppercase font-bold text-muted-foreground tracking-wider">Director</p>
+                <p className="text-xs font-semibold text-foreground truncate">{setlist.service_director}</p>
+              </div>
             </div>
-  
-            <div className="flex gap-2 shrink-0">
+          ) : setlist.preacher ? (
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-lg bg-emerald-500/12 border border-emerald-500/20 flex items-center justify-center shrink-0">
+                <Mic className="w-4 h-4 text-emerald-500" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-[9px] uppercase font-bold text-muted-foreground tracking-wider">Palabra</p>
+                <p className="text-xs font-semibold text-foreground truncate">{setlist.preacher}</p>
+              </div>
+            </div>
+          ) : null}
+        </div>
+
+        {/* Row 3: Actions */}
+        <div className="flex items-center gap-2">
+          <div className="flex gap-2 flex-1">
+            <Button
+              onClick={onView}
+              className="flex-1 h-9 rounded-xl bg-muted/70 hover:bg-muted text-foreground font-bold text-xs transition-all border border-border/70"
+            >
+              <Eye className="w-3.5 h-3.5 mr-1.5" />
+              <span>Detalles</span>
+            </Button>
+            
+            <Button
+              onClick={onStartLive}
+              disabled={isCompleted || songsCount === 0}
+              className={`flex-[1.1] h-9 rounded-xl bg-secondary text-primary-foreground font-bold text-xs shadow-sm transition-all active:scale-95 ${
+                isCompleted 
+                  ? 'bg-muted text-muted-foreground shadow-none border border-border' 
+                  : songsCount === 0 
+                    ? 'opacity-50 cursor-not-allowed shadow-none' 
+                    : 'hover:opacity-90'
+              }`}
+            >
+              <Play className="w-3.5 h-3.5 mr-1.5 fill-current" />
+              {isCompleted ? 'FINAL' : 'EN VIVO'}
+            </Button>
+          </div>
+
+          {(onDuplicate || onDelete) && (
+            <div className="flex gap-1.5 shrink-0">
               {onDuplicate && (
                 <Button
                   onClick={(e) => {
@@ -180,10 +175,10 @@ export function SetlistCard({
                     onDuplicate();
                   }}
                   variant="ghost"
-                  className="h-10 w-10 rounded-xl bg-muted hover:bg-secondary/10 text-muted-foreground hover:text-secondary transition-all border border-border p-0"
+                  className="h-9 w-9 rounded-xl bg-muted/60 hover:bg-secondary/15 text-muted-foreground hover:text-secondary transition-all border border-border/70 p-0"
                   title="Duplicar"
                 >
-                  <Copy className="h-4 w-4" />
+                  <Copy className="h-3.5 w-3.5" />
                 </Button>
               )}
               
@@ -194,14 +189,14 @@ export function SetlistCard({
                     onDelete();
                   }}
                   variant="ghost"
-                  className="h-10 w-10 rounded-xl bg-red-500/5 hover:bg-red-500/20 text-red-400 transition-all border border-red-500/10 p-0"
+                  className="h-9 w-9 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 transition-all border border-rose-500/20 p-0"
                   title="Eliminar"
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Trash2 className="h-3.5 w-3.5" />
                 </Button>
               )}
             </div>
-          </div>
+          )}
         </div>
       </CardContent>
     </Card>

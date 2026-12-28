@@ -225,33 +225,33 @@ const Miembros = () => {
                 return (
                   <div
                     key={member.id}
-                    className="group relative p-4 bg-card border border-border cursor-pointer transition-all duration-300 hover:bg-muted/50 hover:border-border rounded-2xl flex flex-col items-center text-center h-full"
+                    className="card-interactive group relative p-5 cursor-pointer rounded-2xl flex flex-col items-center text-center h-full"
                     onClick={() => navigate(`/perfil/${member.user_id}`)}
                   >
                     {/* Avatar - Compact */}
                     <div className="relative mb-3">
-                      <Avatar className="w-16 h-16 sm:w-20 sm:h-20 border border-border group-hover:border-secondary/40 transition-all">
+                      <Avatar className="w-16 h-16 sm:w-18 sm:h-18 border-2 border-border/80 group-hover:border-secondary/50 transition-all shadow-sm">
                         <AvatarImage 
                           src={member.profiles?.avatar_url || undefined} 
                           alt={displayName}
                           className="object-cover"
                         />
-                        <AvatarFallback className="bg-muted text-muted-foreground text-xl font-bold">
+                        <AvatarFallback className="bg-secondary/15 text-secondary text-lg font-extrabold">
                           {displayName.charAt(0).toUpperCase()}
                         </AvatarFallback>
                       </Avatar>
                       
-                      <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-lg bg-background border border-border flex items-center justify-center">
+                      <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-lg bg-card border border-border/80 shadow-sm flex items-center justify-center">
                         {ROLE_ICONS[primaryRole] || ROLE_ICONS.default}
                       </div>
                     </div>
                     
                     {/* Info - Minimal */}
-                    <div className="space-y-1 mb-4 flex-1">
+                    <div className="space-y-1 mb-3 flex-1 w-full">
                       <h3 className="font-bold text-sm text-foreground group-hover:text-secondary transition-colors line-clamp-1">
                         {displayName}
                       </h3>
-                      <p className="text-[10px] text-muted-foreground uppercase font-black tracking-tight line-clamp-1">
+                      <p className="text-[11px] text-muted-foreground font-semibold line-clamp-1">
                         {member.instrument || member.role || "Miembro"}
                       </p>
                     </div>

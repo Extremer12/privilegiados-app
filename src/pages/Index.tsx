@@ -477,48 +477,38 @@ const Index = () => {
                       whileHover={{ scale: 1.01, y: -2 }}
                       className="h-full"
                     >
-                      {/* Theme-aware Concert Glow Event Card (100% offline) */}
+                      {/* Clean Event Card */}
                       <Card 
                         onClick={() => navigate("/eventos")}
-                        className="relative overflow-hidden cursor-pointer group bg-gradient-to-br from-secondary/10 via-card to-purple-500/5 border border-border p-6 rounded-3xl shadow-xl transition-all duration-300 min-h-[160px]"
+                        className="card-interactive cursor-pointer group p-5 rounded-2xl"
                       >
-                        <div className="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-secondary/10 blur-3xl pointer-events-none" />
-                        <div className="absolute -bottom-24 -left-24 w-64 h-64 rounded-full bg-purple-500/10 blur-3xl pointer-events-none" />
-                        
-                        <div className="relative z-10 flex flex-col md:flex-row items-center gap-6 justify-between h-full">
-                          <div className="flex items-center gap-5 w-full md:w-auto">
-                            {/* Flotante Gold Date Calendar Box */}
-                            <div className="flex flex-col items-center justify-center w-20 h-24 rounded-2xl bg-background border border-secondary/35 text-center px-2 flex-shrink-0 relative shadow-lg">
-                              {/* Amber Glow border */}
-                              <div className="absolute inset-0 rounded-2xl bg-secondary/5 opacity-50" />
-                              <span className="text-[10px] font-black uppercase text-secondary tracking-widest leading-none mb-1">
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-4 justify-between">
+                          <div className="flex items-center gap-4 min-w-0">
+                            <div className="flex flex-col items-center justify-center w-16 h-16 rounded-2xl bg-secondary/12 border border-secondary/25 text-center shrink-0">
+                              <span className="text-[10px] font-bold uppercase text-secondary tracking-wider leading-none">
                                 {format(eventDate, "MMM", { locale: es })}
                               </span>
-                              <span className="text-3xl font-black text-foreground leading-none">
+                              <span className="text-2xl font-extrabold text-foreground leading-tight">
                                 {format(eventDate, "d")}
-                              </span>
-                              <span className="text-[9px] font-bold text-muted-foreground uppercase tracking-wider mt-1">
-                                {format(eventDate, "eeee", { locale: es }).slice(0, 3)}
                               </span>
                             </div>
                             
-                            {/* Event Details */}
                             <div className="space-y-1 min-w-0">
-                              <span className="text-[9px] font-black uppercase tracking-widest text-secondary bg-secondary/10 px-2 py-0.5 rounded-full border border-secondary/20">
+                              <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-secondary">
                                 Próximo Evento
                               </span>
-                              <h4 className="text-xl font-black text-foreground group-hover:text-secondary transition-colors truncate mt-1.5">
+                              <h4 className="text-base sm:text-lg font-extrabold text-foreground group-hover:text-secondary transition-colors truncate">
                                 {event.title}
                               </h4>
                               
-                              <div className="flex flex-col gap-1 text-xs text-muted-foreground font-semibold mt-1">
+                              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground font-medium">
                                 <span className="flex items-center gap-1.5">
-                                  <Clock className="w-3.5 h-3.5 text-secondary" />
-                                  {format(eventDate, "EEEE d 'de' MMMM - HH:mm", { locale: es })} hrs
+                                  <Clock className="w-3.5 h-3.5 text-secondary shrink-0" />
+                                  {format(eventDate, "EEE d MMM • HH:mm", { locale: es })} hrs
                                 </span>
                                 {event.location && (
                                   <span className="flex items-center gap-1.5 truncate">
-                                    <MapPin className="w-3.5 h-3.5 text-secondary" />
+                                    <MapPin className="w-3.5 h-3.5 text-secondary shrink-0" />
                                     {event.location}
                                   </span>
                                 )}
@@ -526,11 +516,11 @@ const Index = () => {
                             </div>
                           </div>
 
-                          {/* Action Button Pills */}
-                          <div className="flex-shrink-0 w-full md:w-auto text-right mt-4 md:mt-0">
+                          <div className="shrink-0">
                             <Button 
                               variant="outline" 
-                              className="h-10 rounded-full border-secondary/40 text-secondary hover:bg-secondary/10 px-6 font-bold text-xs uppercase tracking-wider group-hover:scale-105 active:scale-95 transition-all shadow-md w-full md:w-auto"
+                              size="sm"
+                              className="rounded-xl border-secondary/35 text-secondary hover:bg-secondary/10 font-bold text-xs w-full sm:w-auto"
                             >
                               Ver evento →
                             </Button>
@@ -547,138 +537,138 @@ const Index = () => {
           {/* Quick Actions */}
           <QuickActions />
 
-          {/* Announcements Section */}
-          {loadingAnnouncements ? (
-            <div className="space-y-3">
-              <Skeleton className="h-6 w-40 bg-muted rounded-lg" />
-              <Skeleton className="h-24 w-full bg-muted rounded-2xl" />
-            </div>
-          ) : announcements.length > 0 && (
+          {/* Balanced 2-Column Lower Grid (Announcements + Recent Activity) */}
+          <div className={`grid grid-cols-1 ${announcements.length > 0 || loadingAnnouncements ? "lg:grid-cols-2" : ""} gap-6 items-start`}>
+            {/* Announcements Section */}
+            {loadingAnnouncements ? (
+              <div className="space-y-3">
+                <Skeleton className="h-5 w-40 bg-muted rounded-lg" />
+                <Skeleton className="h-24 w-full bg-muted rounded-2xl" />
+              </div>
+            ) : announcements.length > 0 && (
+              <motion.div
+                className="space-y-3"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.15 }}
+              >
+                <div className="flex items-center gap-2">
+                  <Bell className="w-4 h-4 text-secondary" />
+                  <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
+                    Anuncios del Grupo
+                  </h3>
+                </div>
+                
+                <div className="space-y-3">
+                  {announcements.map((announcement, index) => {
+                    const config = getPriorityConfig(announcement.priority);
+                    return (
+                      <motion.div
+                        key={announcement.id}
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.15 + index * 0.06 }}
+                      >
+                        <Card 
+                          className={`p-4 border ${config.border} ${config.bg} backdrop-blur-md rounded-2xl shadow-sm`}
+                        >
+                          <div className="flex gap-3">
+                            <div className={`w-9 h-9 rounded-xl ${config.bg} flex items-center justify-center flex-shrink-0 border ${config.border}`}>
+                              <config.icon className={`w-4.5 h-4.5 ${config.color}`} />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-start justify-between gap-2 mb-0.5">
+                                <h4 className="font-bold text-foreground text-sm line-clamp-1">{announcement.title}</h4>
+                                {announcement.priority === 'urgent' && (
+                                  <Badge className="bg-red-500/20 text-red-600 dark:text-red-300 border border-red-500/40 text-[9px] px-1.5 uppercase font-bold tracking-wider">
+                                    Urgente
+                                  </Badge>
+                                )}
+                              </div>
+                              <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">{announcement.content}</p>
+                              <p className="text-[10px] text-muted-foreground/70 font-medium mt-1.5">
+                                {formatDistanceToNow(new Date(announcement.created_at), { addSuffix: true, locale: es })}
+                              </p>
+                            </div>
+                          </div>
+                        </Card>
+                      </motion.div>
+                    );
+                  })}
+                </div>
+              </motion.div>
+            )}
+
+            {/* Actividad Reciente */}
             <motion.div
               className="space-y-3"
-              initial={{ opacity: 0, y: 15 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
             >
-              <div className="flex items-center gap-2">
-                <Bell className="w-4.5 h-4.5 text-secondary animate-bounce-subtle" />
-                <h3 className="text-base font-black uppercase tracking-wider text-muted-foreground">
-                  Anuncios del Grupo
+              <div className="flex items-center justify-between">
+                <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
+                  Actividad Reciente
                 </h3>
+                <button 
+                  onClick={() => navigate("/foro")}
+                  className="text-xs font-bold text-secondary hover:underline flex items-center gap-1"
+                >
+                  Ver todo <ChevronRight className="w-3.5 h-3.5" />
+                </button>
               </div>
-              
-              <div className="space-y-3">
-                {announcements.map((announcement, index) => {
-                  const config = getPriorityConfig(announcement.priority);
-                  return (
-                    <motion.div
-                      key={announcement.id}
-                      initial={{ opacity: 0, x: -10 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: 0.2 + index * 0.08 }}
-                    >
-                      <Card 
-                        className={`p-4 border ${config.border} ${config.bg} backdrop-blur-md rounded-2xl shadow-lg`}
-                      >
-                        <div className="flex gap-3">
-                          <div className={`w-10 h-10 rounded-xl ${config.bg} flex items-center justify-center flex-shrink-0 border ${config.border}`}>
-                            <config.icon className={`w-5 h-5 ${config.color}`} />
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-start justify-between gap-2 mb-0.5">
-                              <h4 className="font-bold text-foreground text-sm line-clamp-1">{announcement.title}</h4>
-                              {announcement.priority === 'urgent' && (
-                                <Badge className="bg-red-500/20 text-red-600 dark:text-red-300 border border-red-500/40 text-[9px] px-1.5 uppercase font-black tracking-wider">
-                                  Urgente
-                                </Badge>
-                              )}
-                            </div>
-                            <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">{announcement.content}</p>
-                            <p className="text-[10px] text-muted-foreground/60 font-semibold mt-2">
-                              {formatDistanceToNow(new Date(announcement.created_at), { addSuffix: true, locale: es })}
-                            </p>
+
+              <Card className="surface-glass p-3 sm:p-4 rounded-2xl divide-y divide-border/70">
+                {loadingActivities ? (
+                  <div className="space-y-3">
+                    {[1, 2, 3, 4].map((i) => (
+                      <div key={i} className="flex items-center justify-between gap-3 pt-3 first:pt-0">
+                        <div className="flex items-center gap-3 min-w-0 flex-1">
+                          <Skeleton className="w-10 h-10 rounded-xl bg-muted" />
+                          <div className="space-y-1.5 flex-1">
+                            <Skeleton className="h-3 w-1/3 bg-muted rounded" />
+                            <Skeleton className="h-3.5 w-2/3 bg-muted rounded" />
                           </div>
                         </div>
-                      </Card>
-                    </motion.div>
-                  );
-                })}
-              </div>
-            </motion.div>
-          )}
-
-          {/* Actividad Reciente (Screen 2 Style) */}
-          <motion.div
-            className="space-y-4"
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.25 }}
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-black uppercase tracking-wider text-muted-foreground">
-                Actividad Reciente
-              </h3>
-              <button 
-                onClick={() => navigate("/foro")}
-                className="text-xs font-bold text-secondary hover:underline flex items-center gap-1"
-              >
-                Ver todo <ChevronRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-
-            <Card className="bg-card border border-border p-4 rounded-3xl shadow-2xl divide-y divide-border space-y-3.5">
-              {loadingActivities ? (
-                <div className="space-y-4">
-                  {[1, 2, 3, 4].map((i) => (
-                    <div key={i} className="flex items-center justify-between gap-4 pt-3.5 first:pt-0">
-                      <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                        <Skeleton className="w-11 h-11 rounded-xl bg-muted" />
-                        <div className="space-y-2 flex-1">
-                          <Skeleton className="h-3 w-1/3 bg-muted rounded animate-pulse" />
-                          <Skeleton className="h-4 w-2/3 bg-muted rounded animate-pulse" />
-                        </div>
+                        <Skeleton className="h-3 w-10 bg-muted rounded" />
                       </div>
-                      <Skeleton className="h-3 w-10 bg-muted rounded animate-pulse" />
-                    </div>
-                  ))}
-                </div>
-              ) : recentActivities.length === 0 ? (
-                <div className="text-center py-6 text-xs text-muted-foreground font-semibold">
-                  No hay actividad reciente.
-                </div>
-              ) : (
-                recentActivities.map((act, index) => (
-                  <div 
-                    key={act.id} 
-                    className={`flex items-center justify-between gap-4 cursor-pointer hover:bg-neutral-500/5 p-2 rounded-xl transition-colors ${index > 0 ? "pt-3.5" : ""}`}
-                    onClick={() => navigate(act.targetPath)}
-                  >
-                    <div className="flex items-center gap-3.5 min-w-0">
-                      {/* Circle Gradient Icon */}
-                      <div className={`w-11 h-11 rounded-xl bg-gradient-to-br ${act.grad} flex items-center justify-center flex-shrink-0 border border-border`}>
-                        <act.icon className={`w-5 h-5 ${act.iconColor}`} />
-                      </div>
-                      
-                      {/* Description Text */}
-                      <div className="min-w-0 leading-tight">
-                        <p className="text-xs text-muted-foreground font-semibold">
-                          {act.title}
-                        </p>
-                        <h5 className="text-[13.5px] font-black text-foreground mt-0.5 truncate max-w-[280px] sm:max-w-md">
-                          {act.detail} <span className="text-muted-foreground/60 font-bold text-xs">{act.by}</span>
-                        </h5>
-                      </div>
-                    </div>
-
-                    {/* Timestamp */}
-                    <span className="text-[11px] font-bold text-neutral-500 flex-shrink-0">
-                      {formatDistanceToNow(act.time, { addSuffix: true, locale: es })}
-                    </span>
+                    ))}
                   </div>
-                ))
-              )}
-            </Card>
-          </motion.div>
+                ) : recentActivities.length === 0 ? (
+                  <div className="text-center py-6 text-xs text-muted-foreground font-medium">
+                    No hay actividad reciente.
+                  </div>
+                ) : (
+                  recentActivities.map((act) => (
+                    <div 
+                      key={act.id} 
+                      className="flex items-center justify-between gap-3 cursor-pointer hover:bg-muted/50 p-2.5 rounded-xl transition-colors"
+                      onClick={() => navigate(act.targetPath)}
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${act.grad} flex items-center justify-center flex-shrink-0 border border-border/70`}>
+                          <act.icon className={`w-4.5 h-4.5 ${act.iconColor}`} />
+                        </div>
+                        
+                        <div className="min-w-0">
+                          <p className="text-[11px] text-muted-foreground font-semibold">
+                            {act.title}
+                          </p>
+                          <h5 className="text-xs sm:text-sm font-bold text-foreground truncate">
+                            {act.detail} <span className="text-muted-foreground font-medium text-xs">{act.by}</span>
+                          </h5>
+                        </div>
+                      </div>
+
+                      <span className="text-[10px] font-semibold text-muted-foreground flex-shrink-0">
+                        {formatDistanceToNow(act.time, { addSuffix: true, locale: es })}
+                      </span>
+                    </div>
+                  ))
+                )}
+              </Card>
+            </motion.div>
+          </div>
 
 
         </div>

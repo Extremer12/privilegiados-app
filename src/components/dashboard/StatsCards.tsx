@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { Card } from "@/components/ui/card";
-import { Music, Users, CalendarDays, Eye, TrendingUp, ListMusic } from "lucide-react";
+import { Music, Users, CalendarDays, ListMusic } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 interface StatsCardsProps {
@@ -15,43 +15,46 @@ interface StatsCardsProps {
 export const StatsCards = ({ stats }: StatsCardsProps) => {
   const navigate = useNavigate();
 
-  // Stats data designed to match Screen 2 mockup exactly
   const statsData = [
     {
       value: stats.totalSongs,
       label: "Canciones",
       subLabel: "Biblioteca",
-      trendColor: "text-emerald-400",
+      iconBg: "bg-amber-500/15 border-amber-500/25",
+      iconColor: "text-amber-500",
+      subColor: "text-amber-600 dark:text-amber-400",
       icon: Music,
       path: "/canciones",
-      sparklineD: "M0,22 Q15,10 30,18 T60,5 T90,14 T100,2",
     },
     {
       value: stats.totalSetlists,
       label: "Repertorios",
       subLabel: "Servicios",
-      trendColor: "text-amber-400",
+      iconBg: "bg-indigo-500/15 border-indigo-500/25",
+      iconColor: "text-indigo-500",
+      subColor: "text-indigo-600 dark:text-indigo-400",
       icon: ListMusic,
       path: "/repertorios",
-      sparklineD: "M0,25 Q15,12 30,22 T60,8 T90,5 T100,12",
     },
     {
       value: stats.totalMembers,
       label: "Miembros",
       subLabel: "Equipo",
-      trendColor: "text-emerald-400",
+      iconBg: "bg-emerald-500/15 border-emerald-500/25",
+      iconColor: "text-emerald-500",
+      subColor: "text-emerald-600 dark:text-emerald-400",
       icon: Users,
       path: "/miembros",
-      sparklineD: "M0,20 Q15,8 30,14 T60,25 T90,6 T100,2",
     },
     {
       value: stats.totalEvents,
       label: "Eventos",
       subLabel: "Próximos",
-      trendColor: "text-purple-400",
+      iconBg: "bg-sky-500/15 border-sky-500/25",
+      iconColor: "text-sky-500",
+      subColor: "text-sky-600 dark:text-sky-400",
       icon: CalendarDays,
       path: "/eventos",
-      sparklineD: "M0,24 Q15,18 30,8 T60,20 T90,2 T100,4",
     },
   ];
 
@@ -60,79 +63,52 @@ export const StatsCards = ({ stats }: StatsCardsProps) => {
     visible: {
       opacity: 1,
       transition: {
-        staggerChildren: 0.08,
+        staggerChildren: 0.06,
       },
     },
   };
 
   const itemVariants = {
-    hidden: { opacity: 0, y: 15, scale: 0.96 },
-    visible: { opacity: 1, y: 0, scale: 1, transition: { type: "spring" as const, stiffness: 350, damping: 26 } },
+    hidden: { opacity: 0, y: 12, scale: 0.97 },
+    visible: { opacity: 1, y: 0, scale: 1, transition: { type: "spring" as const, stiffness: 360, damping: 26 } },
   };
 
   return (
     <motion.div
-      className="grid grid-cols-2 md:grid-cols-4 gap-4"
+      className="grid grid-cols-2 md:grid-cols-4 gap-3.5 sm:gap-4"
       variants={containerVariants}
       initial="hidden"
       animate="visible"
     >
-      {statsData.map((stat, index) => (
+      {statsData.map((stat) => (
         <motion.div
           key={stat.label}
           variants={itemVariants}
-          whileHover={{ scale: 1.03, y: -4 }}
-          whileTap={{ scale: 0.97 }}
+          whileHover={{ y: -2 }}
+          whileTap={{ scale: 0.98 }}
         >
           <Card
-            className="card-stats p-5 cursor-pointer group flex flex-col justify-between min-h-[170px]"
+            className="card-stats rounded-2xl p-4 sm:p-5 cursor-pointer group flex flex-col justify-between min-h-[108px]"
             onClick={() => navigate(stat.path)}
             role="button"
             aria-label={`Ver ${stat.label}`}
           >
-            {/* Ambient Background Gradient Hover */}
-            <div className="absolute inset-0 bg-gradient-to-br from-secondary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
-
-            <div>
-              {/* Header inside card: Icon and Trending/Sublabel */}
-              <div className="flex justify-between items-start mb-4">
-                <div className="w-10 h-10 rounded-xl bg-secondary/10 flex items-center justify-center border border-secondary/15">
-                  <stat.icon className="w-5 h-5 text-secondary" aria-hidden="true" />
-                </div>
-                <span className={`text-[10px] font-black uppercase tracking-wider ${stat.trendColor}`}>
-                  {stat.subLabel}
-                </span>
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <div className={`w-9 h-9 rounded-xl flex items-center justify-center border ${stat.iconBg}`}>
+                <stat.icon className={`w-4.5 h-4.5 ${stat.iconColor}`} aria-hidden="true" />
               </div>
-
-              {/* Stat Value */}
-              <div className="text-3xl font-black tracking-tight text-foreground mb-0.5">
-                {stat.value.toLocaleString()}
-              </div>
-
-              {/* Label */}
-              <div className="text-xs text-muted-foreground font-bold uppercase tracking-wider">
-                {stat.label}
-              </div>
+              <span className={`text-[10px] font-bold uppercase tracking-wider ${stat.subColor}`}>
+                {stat.subLabel}
+              </span>
             </div>
 
-            {/* Glowing Golden Sparkline SVG Graph */}
-            <div className="relative h-9 mt-4 overflow-hidden pointer-events-none">
-              <svg className="w-full h-full opacity-80" viewBox="0 0 100 30" preserveAspectRatio="none">
-                <path
-                  d={stat.sparklineD}
-                  fill="none"
-                  stroke={`url(#sparkline-grad-${index})`}
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                />
-                <defs>
-                  <linearGradient id={`sparkline-grad-${index}`} x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stopColor="#d9a032" stopOpacity="0.4" />
-                    <stop offset="50%" stopColor="#fbbf24" stopOpacity="1" />
-                    <stop offset="100%" stopColor="#d9a032" stopOpacity="0.6" />
-                  </linearGradient>
-                </defs>
-              </svg>
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
+                {stat.value.toLocaleString()}
+              </span>
+              <span className="text-xs font-semibold text-muted-foreground">
+                {stat.label}
+              </span>
             </div>
           </Card>
         </motion.div>

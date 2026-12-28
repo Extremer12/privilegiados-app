@@ -195,10 +195,10 @@ export default function Membresia() {
         </Card>
       )}
 
-      {/* Current Subscription Status Card */}
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-6 mb-10">
+      {/* Current Subscription Status Card - Symmetric 2-Column Row */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-10">
         {/* Status Box */}
-        <Card className="md:col-span-8 p-6 bg-card border-border rounded-2xl shadow-sm space-y-4">
+        <Card className="surface-glass p-5 rounded-2xl space-y-4 flex flex-col justify-between">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Estado de tu Grupo</p>
@@ -258,7 +258,7 @@ export default function Membresia() {
         </Card>
 
         {/* Daily AI Quota Box */}
-        <Card className="md:col-span-4 p-6 bg-card border-border rounded-2xl shadow-sm flex flex-col justify-between space-y-4">
+        <Card className="surface-glass p-5 rounded-2xl flex flex-col justify-between space-y-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <Zap className="w-4 h-4 text-amber-500" />
@@ -402,42 +402,27 @@ export default function Membresia() {
           })}
         </div>
 
-        {/* New Generation AI & Real Database Architecture Box */}
-        <div className="p-5 sm:p-6 rounded-3xl bg-gradient-to-br from-purple-950/40 via-card to-indigo-950/30 border border-purple-500/20 shadow-xl space-y-4">
+        {/* Compact AI Architecture Strip */}
+        <div className="p-4 sm:p-5 rounded-2xl surface-glass flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-2xl bg-purple-500/20 text-purple-300 border border-purple-500/30">
-              <Sparkles className="w-5 h-5" />
+            <div className="p-2.5 rounded-xl bg-indigo-500/15 text-indigo-500 border border-indigo-500/25 shrink-0">
+              <Sparkles className="w-4.5 h-4.5" />
             </div>
             <div>
-              <h4 className="text-base font-bold text-foreground">Asistente Musical de Nueva Generación</h4>
-              <p className="text-xs text-muted-foreground">Búsqueda en bases de datos reales + IA de alta velocidad</p>
+              <h4 className="text-sm font-bold text-foreground">Asistente Musical de Nueva Generación</h4>
+              <p className="text-xs text-muted-foreground">Bases de datos musicales + IA rápida</p>
             </div>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-            <div className="p-3.5 rounded-2xl bg-background/60 border border-border space-y-1">
-              <p className="font-bold text-foreground flex items-center gap-1.5 text-purple-400">
-                <Music className="w-4 h-4" /> Letras 100% Reales
-              </p>
-              <p className="text-muted-foreground leading-relaxed text-[11px]">
-                Conectamos con bases de datos musicales oficiales para descargar la letra exacta de cada canción cristiana.
-              </p>
-            </div>
-            <div className="p-3.5 rounded-2xl bg-background/60 border border-border space-y-1">
-              <p className="font-bold text-foreground flex items-center gap-1.5 text-amber-400">
-                <Zap className="w-4 h-4" /> 85% Menos Tokens
-              </p>
-              <p className="text-muted-foreground leading-relaxed text-[11px]">
-                La IA ya no consume recursos adivinando letras. Se enfoca únicamente en estructurar estrofas y alinear acordes al instante.
-              </p>
-            </div>
-            <div className="p-3.5 rounded-2xl bg-background/60 border border-border space-y-1">
-              <p className="font-bold text-foreground flex items-center gap-1.5 text-emerald-400">
-                <Crown className="w-4 h-4" /> Mismo Precio Fijo
-              </p>
-              <p className="text-muted-foreground leading-relaxed text-[11px]">
-                Las tarifas de tu grupo se mantienen idénticas, con cupos más holgados y una experiencia mucho más rápida y precisa.
-              </p>
-            </div>
+          <div className="flex flex-wrap gap-2">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-muted/60 border border-border/70 text-xs font-semibold text-foreground">
+              <Music className="w-3.5 h-3.5 text-indigo-500" /> Letras Reales
+            </span>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-muted/60 border border-border/70 text-xs font-semibold text-foreground">
+              <Zap className="w-3.5 h-3.5 text-amber-500" /> Acordes al Instante
+            </span>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-muted/60 border border-border/70 text-xs font-semibold text-foreground">
+              <Crown className="w-3.5 h-3.5 text-emerald-500" /> Cupo Ampliado
+            </span>
           </div>
         </div>
 
