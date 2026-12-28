@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "./ui/button";
 import { 
   X, User, Home, Music, ListMusic, MessageCircle, 
-  Users, CalendarDays, BarChart3, ChevronUp, Bell, BellOff, MoreHorizontal, HelpCircle, GraduationCap, Crown
+  Users, CalendarDays, BarChart3, ChevronUp, Bell, BellOff, MoreHorizontal, HelpCircle, Crown
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useTheme } from "@/hooks/useTheme";
@@ -34,7 +34,6 @@ export const Navigation = () => {
   const isFullScreenPage = 
     location.pathname === "/grupos/crear" ||
     location.pathname.startsWith("/unirse/") ||
-    location.pathname === "/teoria" ||
     /^\/grupos\/[^/]+\/config$/.test(location.pathname);
 
 
@@ -73,7 +72,6 @@ export const Navigation = () => {
   // Secondary options tucked inside "Más" bottom sheet
   const moreOptions = [
     { name: "Membresía", path: "/membresia", icon: Crown },
-    { name: "Academia", path: "/teoria", icon: GraduationCap },
     { name: "Eventos", path: "/eventos", icon: CalendarDays },
     { name: "Miembros", path: "/miembros", icon: Users },
     { name: "Estadísticas", path: "/estadisticas", icon: BarChart3 },

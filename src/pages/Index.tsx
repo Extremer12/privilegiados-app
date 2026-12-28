@@ -9,7 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { 
   Music, ChevronRight, 
   CalendarDays, Bell, Clock,
-  MapPin, AlertCircle, Info, AlertTriangle, Zap, Star, MessageSquare, ListMusic, GraduationCap, Sparkles
+  MapPin, AlertCircle, Info, AlertTriangle, Zap, Star, MessageSquare, ListMusic, Sparkles
 } from "lucide-react";
 import { format, formatDistanceToNow, isAfter, isBefore, addDays, subDays, subHours } from "date-fns";
 import { es } from "date-fns/locale";
@@ -399,50 +399,6 @@ const Index = () => {
           
           {/* Welcome Banner */}
           <WelcomeCard />
-
-          {/* Academia Banner Rectangular Card */}
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            onClick={() => navigate("/teoria")}
-            className="cursor-pointer group relative overflow-hidden rounded-3xl p-5 sm:p-6 bg-gradient-to-r from-purple-950 via-slate-900 to-indigo-950 border border-purple-500/40 shadow-xl hover:shadow-purple-600/30 transition-all hover:scale-[1.01]"
-          >
-            <div className="absolute top-0 right-0 p-4 opacity-15 group-hover:opacity-25 transition-opacity pointer-events-none">
-              <GraduationCap className="w-28 h-28 text-purple-400 -rotate-12" />
-            </div>
-            <div className="relative z-10 flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3.5">
-                <div className="w-12 h-12 rounded-2xl bg-purple-500/20 flex items-center justify-center border border-purple-500/30 text-purple-300 shadow-md shrink-0">
-                  <GraduationCap className="w-7 h-7" />
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-lg sm:text-xl font-black text-white group-hover:text-purple-300 transition-colors tracking-tight">
-                      MI ACADEMIA
-                    </h3>
-                    {user?.email?.toLowerCase() !== "cristianbordon186@gmail.com" ? (
-                      <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30">
-                        Próximamente
-                      </span>
-                    ) : (
-                      <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                        Super Admin
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-slate-400 text-xs font-medium">
-                    {user?.email?.toLowerCase() === "cristianbordon186@gmail.com"
-                      ? "Gestionar y publicar cursos"
-                      : "Escuela y lecciones de música"}
-                  </p>
-                </div>
-              </div>
-              <Button className="h-10 px-4 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs shadow-md shadow-purple-600/20 shrink-0 group-hover:translate-x-1 transition-transform">
-                {user?.email?.toLowerCase() === "cristianbordon186@gmail.com" ? "Administrar" : "Ver"} <ChevronRight className="w-4 h-4 ml-0.5" />
-              </Button>
-            </div>
-          </motion.div>
 
           {/* Pending Feedback Section */}
           <AnimatePresence>

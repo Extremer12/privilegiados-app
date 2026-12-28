@@ -32,7 +32,6 @@ const CrearGrupo = lazy(() => import("./pages/CrearGrupo"));
 const UnirseGrupo = lazy(() => import("./pages/UnirseGrupo"));
 const GrupoConfig = lazy(() => import("./pages/GrupoConfig"));
 const EnVivoEspectador = lazy(() => import("./pages/EnVivoEspectador"));
-const TeoriaMusical = lazy(() => import("./pages/TeoriaMusical"));
 const Membresia = lazy(() => import("./pages/Membresia"));
 const Privacidad = lazy(() => import("./pages/Privacidad"));
 const Terminos = lazy(() => import("./pages/Terminos"));
@@ -98,7 +97,6 @@ const App = () => {
                         <Route path="/estadisticas" element={<ProtectedRoute><Estadisticas /></ProtectedRoute>} />
                         <Route path="/repertorios" element={<ProtectedRoute><Repertorios /></ProtectedRoute>} />
                         <Route path="/repertorios/:id" element={<ProtectedRoute><RepertorioDetalle /></ProtectedRoute>} />
-                        <Route path="/teoria" element={<ProtectedRoute><TeoriaMusical /></ProtectedRoute>} />
                         <Route path="/en-vivo/:id" element={<ProtectedRoute><EnVivo /></ProtectedRoute>} />
                         <Route path="/perfil" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
                         <Route path="/perfil/:id" element={<ProtectedRoute><PublicProfile /></ProtectedRoute>} />
