@@ -1,32 +1,20 @@
 import { useState, useEffect } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import {
   Check,
-  CreditCard,
-  Sparkles,
-  ShieldCheck,
-  Clock,
-  AlertCircle,
-  CheckCircle2,
-  HelpCircle,
-  Zap,
-  Crown,
-  Calendar,
-  Users,
-  Music,
   Loader2,
   ArrowLeft,
-  ExternalLink,
+  Minus,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import { useGroup } from "@/hooks/useGroupContext";
-import { useSubscription } from "@/hooks/useSubscription";
+import { useSubscription, FREE_PLAN_LIMITS } from "@/hooks/useSubscription";
 import {
   MEMBERSHIP_PLANS,
   MembershipPlan,
@@ -35,8 +23,22 @@ import {
   fetchGroupPayments,
   isAndroidTWA,
 } from "@/services/mercadoPagoService";
+import {
+  getPlayBillingProducts,
+  purchasePlaySubscription,
+  PlayBillingProduct,
+} from "@/services/googlePlayBillingService";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
+
+const COMPARISON_ROWS = [
+  { label: "Miembros del grupo", basic: "Todos incluidos", pro: "Todos incluidos" },
+  { label: "Canciones guardadas", basic: `Hasta ${FREE_PLAN_LIMITS.maxSongs}`, pro: "Ilimitadas" },
+  { label: "Repertorios", basic: `Hasta ${FREE_PLAN_LIMITS.maxSetlists}`, pro: "Ilimitados" },
+  { label: "Sesión En Vivo y Modo Atril", basic: null, pro: "Incluido" },
+  { label: "Asistente IA de Acordes", basic: "1 / día", pro: "30 / día" },
+  { label: "Exportar PDF y Estadísticas", basic: null, pro: "Completas" },
+];
 
 export default function Membresia() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -44,21 +46,34 @@ export default function Membresia() {
   const { user } = useAuth();
   const { activeGroup, refetchGroups } = useGroup();
   const subscription = useSubscription();
-  const queryClient = useQueryClient();
 
   const [selectedPlan, setSelectedPlan] = useState<"monthly" | "quarterly" | "annual">("quarterly");
   const [processingPlan, setProcessingPlan] = useState<string | null>(null);
   const [verifying, setVerifying] = useState(false);
+  const [playBillingAvailable, setPlayBillingAvailable] = useState(false);
+  const [playItems, setPlayItems] = useState<Record<string, PlayBillingProduct>>({});
   const isPlayApp = isAndroidTWA();
 
-  // Fetch payment history
   const { data: payments = [], refetch: refetchPayments } = useQuery({
     queryKey: ["group-payments", activeGroup?.id],
     queryFn: () => fetchGroupPayments(activeGroup!.id),
     enabled: !!activeGroup?.id,
   });
 
-  // Handle return from Mercado Pago
+  useEffect(() => {
+    if (!isPlayApp) return;
+    let active = true;
+    const skus = MEMBERSHIP_PLANS.map((p) => p.playSku);
+    getPlayBillingProducts(skus).then(({ available, items }) => {
+      if (!active) return;
+      setPlayBillingAvailable(available);
+      setPlayItems(items);
+    });
+    return () => {
+      active = false;
+    };
+  }, [isPlayApp]);
+
   useEffect(() => {
     const status = searchParams.get("status") || searchParams.get("collection_status");
     const paymentId = searchParams.get("payment_id") || searchParams.get("collection_id");
@@ -67,7 +82,7 @@ export default function Membresia() {
     if ((status === "success" || status === "approved") && activeGroup && user) {
       if (!paymentId || !/^\d+$/.test(paymentId)) {
         toast.info("Pago en verificación", {
-          description: "Estamos aguardando la confirmación oficial de Mercado Pago.",
+          description: "Estamos aguardando la confirmación oficial del pago.",
         });
         setSearchParams({});
         return;
@@ -81,8 +96,8 @@ export default function Membresia() {
       })
         .then((res) => {
           if (res.success) {
-            toast.success("¡Pago procesado con éxito!", {
-              description: "La membresía de tu grupo ha sido activada.",
+            toast.success("¡Ministerio Pro activado!", {
+              description: "Todas las funciones Pro ya están habilitadas para tu grupo.",
             });
             refetchGroups();
             refetchPayments();
@@ -96,7 +111,7 @@ export default function Membresia() {
         .catch((err) => {
           console.error(err);
           toast.error("No se pudo confirmar el pago", {
-            description: "Si el cobro se realizó, la activación se completará automáticamente mediante webhook.",
+            description: "Si el cobro se realizó, la activación se completará automáticamente.",
           });
         })
         .finally(() => {
@@ -104,31 +119,27 @@ export default function Membresia() {
         });
     } else if (status === "pending" || status === "in_process") {
       toast.info("Pago pendiente de acreditación", {
-        description: "La membresía se activará automáticamente cuando se acredite el pago.",
+        description: "La membresía se activará automáticamente cuando se acredite.",
       });
       setSearchParams({});
     } else if (status === "failure" || status === "rejected") {
       toast.error("El pago no se completó", {
-        description: "Puedes intentar nuevamente con otro medio de pago.",
+        description: "Puedes intentar nuevamente cuando quieras.",
       });
       setSearchParams({});
     }
   }, [searchParams, activeGroup, user, refetchGroups, refetchPayments, setSearchParams]);
 
-  const handleCheckout = async (plan: MembershipPlan) => {
+  const handleWebCheckout = async (plan: MembershipPlan) => {
     if (!activeGroup || !user) {
       toast.error("Debes tener un grupo activo seleccionado.");
       return;
     }
-
     if (!subscription.canManage) {
-      toast.error("Solo los administradores del grupo pueden gestionar los pagos.");
+      toast.error("Solo los administradores o líderes del grupo pueden gestionar suscripciones.");
       return;
     }
-
-    if (isPlayApp) {
-      return;
-    }
+    if (isPlayApp) return;
 
     setProcessingPlan(plan.id);
     try {
@@ -142,7 +153,7 @@ export default function Membresia() {
       });
 
       if (preference.init_point) {
-        toast.info("Redirigiendo a Mercado Pago...");
+        toast.info("Redirigiendo al checkout seguro...");
         window.location.href = preference.init_point;
       }
     } catch (err: any) {
@@ -155,354 +166,326 @@ export default function Membresia() {
     }
   };
 
+  const handlePlayCheckout = async (plan: MembershipPlan) => {
+    if (!activeGroup || !user) {
+      toast.error("Debes tener un grupo activo seleccionado.");
+      return;
+    }
+    if (!subscription.canManage) {
+      toast.error("Solo los administradores o líderes del grupo pueden activar Google Play.");
+      return;
+    }
+
+    setProcessingPlan(plan.id);
+    try {
+      const res = await purchasePlaySubscription({
+        sku: plan.playSku,
+        planId: plan.id,
+        groupId: activeGroup.id,
+      });
+      if (res.success) {
+        toast.success("¡Ministerio Pro activado!", {
+          description: res.message || "Suscripción verificada con Google Play.",
+        });
+        refetchGroups();
+        refetchPayments();
+      }
+    } catch (err: any) {
+      if (err?.name !== "AbortError") {
+        toast.error("No se pudo completar la suscripción", {
+          description: err?.message || "Intenta nuevamente desde Google Play.",
+        });
+      }
+    } finally {
+      setProcessingPlan(null);
+    }
+  };
+
+  const aiPercentage = Math.min(100, (subscription.aiRequestsToday / Math.max(1, subscription.aiLimit)) * 100);
+
   return (
-    <main className="flex-1 pt-20 pb-24 px-3 sm:px-6 lg:px-8 safe-top safe-bottom max-w-6xl mx-auto w-full overflow-x-hidden">
-      {/* Top Bar Navigation */}
-      <div className="flex items-center justify-between mb-6 pb-4 border-b border-border">
+    <main className="flex-1 pt-20 pb-24 px-3 sm:px-6 lg:px-8 safe-top safe-bottom max-w-5xl mx-auto w-full overflow-x-hidden">
+      {/* Top Navigation */}
+      <div className="flex items-center justify-between mb-5">
         <Button
           variant="ghost"
+          size="sm"
           onClick={() => (window.history.length > 1 ? navigate(-1) : navigate("/"))}
-          className="text-muted-foreground hover:text-foreground hover:bg-muted rounded-xl transition-all h-10 px-4 font-semibold text-sm gap-2"
+          className="text-muted-foreground hover:text-foreground hover:bg-muted rounded-xl h-9 px-3 font-semibold text-xs gap-1.5"
         >
           <ArrowLeft className="w-4 h-4" />
           Volver
         </Button>
 
-        <Badge variant="outline" className="text-xs font-semibold px-3 py-1 bg-muted/60 border-border text-foreground">
-          Grupo: {activeGroup?.name || "Sin Grupo"}
+        <Badge variant="outline" className="text-xs font-semibold px-3 py-1 bg-muted/60 border-border text-foreground rounded-xl">
+          {activeGroup?.name || "Sin Grupo"}
         </Badge>
       </div>
 
-      {/* Header Title */}
-      <div className="text-center max-w-2xl mx-auto mb-10 space-y-3">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold uppercase tracking-wider">
-          <Crown className="w-3.5 h-3.5" />
-          Membresías y Planes
-        </div>
-        <h1 className="text-3xl sm:text-4xl font-black text-foreground tracking-tight">
-          Potencia tu Grupo de Alabanza
+      {/* Compact Header */}
+      <div className="mb-6 space-y-1">
+        <p className="text-[11px] font-bold uppercase tracking-widest text-secondary">
+          Ministerio Pro
+        </p>
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
+          Una sola suscripción para todo tu grupo
         </h1>
-        <p className="text-muted-foreground text-sm sm:text-base leading-relaxed">
-          Cancionero ilimitado, acordes sincronizados en vivo, modo atril y asistente de IA para todos los músicos de tu equipo.
+        <p className="text-muted-foreground text-xs sm:text-sm">
+          Todos los músicos, cantantes y directores incluidos bajo un único plan compartido.
         </p>
       </div>
 
       {/* Verification Loader */}
       {verifying && (
-        <Card className="p-6 mb-8 border-primary/30 bg-primary/5 rounded-2xl flex items-center justify-center gap-3">
-          <Loader2 className="w-6 h-6 animate-spin text-primary" />
-          <p className="text-sm font-bold text-foreground">Verificando y activando tu membresía con Mercado Pago...</p>
+        <Card className="p-4 mb-6 border-secondary/30 bg-secondary/10 rounded-2xl flex items-center justify-center gap-3">
+          <Loader2 className="w-4 h-4 animate-spin text-secondary" />
+          <p className="text-xs sm:text-sm font-bold text-foreground">Confirmando suscripción del grupo...</p>
         </Card>
       )}
 
-      {/* Current Subscription Status Card - Symmetric 2-Column Row */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-10">
-        {/* Status Box */}
-        <Card className="surface-glass p-5 rounded-2xl space-y-4 flex flex-col justify-between">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Estado de tu Grupo</p>
-              <h3 className="text-xl font-bold text-foreground mt-0.5">{activeGroup?.name}</h3>
-            </div>
-            <div>
-              {subscription.isActive ? (
-                <Badge className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 text-xs px-3 py-1 font-bold gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  {subscription.planName} Activo
-                </Badge>
-              ) : subscription.isTrial ? (
-                <Badge className="bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/30 text-xs px-3 py-1 font-bold gap-1.5">
-                  <Clock className="w-3.5 h-3.5" />
-                  Prueba Gratuita (30 días)
-                </Badge>
-              ) : (
-                <Badge variant="destructive" className="text-xs px-3 py-1 font-bold gap-1.5">
-                  <AlertCircle className="w-3.5 h-3.5" />
-                  Prueba Finalizada
-                </Badge>
-              )}
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            <div className="flex justify-between text-xs font-semibold text-muted-foreground">
-              <span>
-                {subscription.isActive
-                  ? `Vigencia de la suscripción`
-                  : subscription.isTrial
-                    ? `Días restantes del mes de prueba`
-                    : `Membresía requerida`}
-              </span>
-              <span className="text-foreground font-bold">
-                {subscription.isActive && subscription.subscriptionEndsAt
-                  ? `Vence: ${format(subscription.subscriptionEndsAt, "dd 'de' MMMM, yyyy", { locale: es })}`
-                  : subscription.isTrial
-                    ? `${subscription.daysRemaining} días restantes`
-                    : `0 días`}
-              </span>
-            </div>
-
-            {/* Progress bar for trial */}
-            {subscription.isTrial && (
-              <Progress value={Math.max(5, (subscription.daysRemaining / 30) * 100)} className="h-2.5 bg-muted" />
+      {/* Single Unified Status & AI Quota Strip */}
+      <Card className="surface-glass p-4 sm:p-5 rounded-2xl mb-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="min-w-0 space-y-1">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-sm font-extrabold text-foreground">
+              {subscription.planName}
+            </span>
+            {subscription.isActive && (
+              <Badge className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-0 text-[10px] font-bold px-2 py-0">
+                Activo
+              </Badge>
             )}
-
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              {subscription.isActive
-                ? "Tu grupo cuenta con todas las funciones desbloqueadas y capacidad ampliada de IA."
-                : subscription.isTrial
-                  ? "Todos los nuevos grupos disfrutan de 30 días de prueba sin cargo para explorar repertorios, vivos y el cancionero."
-                  : "El período de prueba ha terminado. Elige un plan debajo para reactivar la sincronización en vivo y la IA."}
-            </p>
+            {subscription.isTrial && (
+              <Badge className="bg-sky-500/15 text-sky-600 dark:text-sky-400 border-0 text-[10px] font-bold px-2 py-0">
+                {subscription.daysRemaining} días restantes
+              </Badge>
+            )}
           </div>
-        </Card>
-
-        {/* Daily AI Quota Box */}
-        <Card className="surface-glass p-5 rounded-2xl flex flex-col justify-between space-y-4">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <Zap className="w-4 h-4 text-amber-500" />
-              <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Cupo Diario de IA</p>
-            </div>
-            <h4 className="text-lg font-bold text-foreground">
-              {subscription.aiRequestsToday} / {subscription.aiLimit} canciones
-            </h4>
-          </div>
-
-          <div className="space-y-2">
-            <Progress
-              value={Math.min(100, (subscription.aiRequestsToday / subscription.aiLimit) * 100)}
-              className="h-2 bg-muted"
-            />
-            <p className="text-[11px] text-muted-foreground">
-              {subscription.isActive
-                ? "Límite ampliado de 50 consultas de IA al día."
-                : "Límite de prueba: 10 consultas por día. Se reinicia cada medianoche."}
-            </p>
-          </div>
-        </Card>
-      </div>
-
-      {/* Plans Pricing Grid */}
-      <div className="mb-14 space-y-6">
-        <div className="text-center space-y-1">
-          <h2 className="text-2xl font-black text-foreground tracking-tight">
-            {isPlayApp ? "Planes Disponibles del Grupo" : "Selecciona el Plan para tu Grupo"}
-          </h2>
-          <p className="text-xs sm:text-sm text-muted-foreground">
-            {isPlayApp
-              ? "Cada plan cubre a todos los directores, cantantes e instrumentistas de tu grupo."
-              : "Un solo pago cubre a todos los directores, cantantes e instrumentistas de tu grupo."}
+          <p className="text-xs text-muted-foreground truncate">
+            {subscription.isActive && subscription.subscriptionEndsAt
+              ? `Vigente hasta el ${format(subscription.subscriptionEndsAt, "dd 'de' MMM, yyyy", { locale: es })}`
+              : subscription.isTrial
+                ? "Acceso Pro completo durante tus primeros 30 días."
+                : `Plan Básico: hasta ${FREE_PLAN_LIMITS.maxSongs} canciones, ${FREE_PLAN_LIMITS.maxSetlists} repertorios y 1 consulta IA/día.`}
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
-          {MEMBERSHIP_PLANS.map((plan) => {
-            const isSelected = selectedPlan === plan.id;
-            const isCurrentActive = subscription.isActive && subscription.plan === plan.id;
+        <div className="sm:w-52 shrink-0 space-y-1.5 pt-3 sm:pt-0 border-t sm:border-t-0 sm:border-l border-border/60 sm:pl-4">
+          <div className="flex items-center justify-between text-[11px] font-bold">
+            <span className="text-muted-foreground">Consultas IA hoy</span>
+            <span className="text-foreground tabular-nums">
+              {subscription.aiRequestsToday} / {subscription.aiLimit}
+            </span>
+          </div>
+          <Progress value={aiPercentage} className="h-1.5 bg-muted" />
+        </div>
+      </Card>
 
-            return (
-              <Card
-                key={plan.id}
-                onClick={() => setSelectedPlan(plan.id)}
-                className={`p-6 sm:p-7 rounded-2xl flex flex-col justify-between transition-all relative cursor-pointer ${isSelected
-                    ? "border-primary ring-2 ring-primary/30 shadow-lg bg-card"
-                    : "border-border hover:border-border/80 bg-card/60"
-                  }`}
-              >
-                {/* Popular or Savings Badge */}
-                {plan.savingsBadge && (
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                    <Badge className="bg-primary text-primary-foreground font-black text-[11px] px-3 py-0.5 uppercase shadow-md">
+      {/* Symmetric 3-Column Pricing Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8 items-stretch">
+        {MEMBERSHIP_PLANS.map((plan) => {
+          const isSelected = selectedPlan === plan.id;
+          const isCurrentActive = subscription.isActive && subscription.plan === plan.id;
+          const playProduct = playItems[plan.playSku];
+          const displayMonthly = plan.equivalentMonthly || plan.price;
+
+          return (
+            <Card
+              key={plan.id}
+              onClick={() => setSelectedPlan(plan.id)}
+              className={`card-interactive p-5 rounded-2xl flex flex-col justify-between relative cursor-pointer transition-all ${
+                plan.popular
+                  ? "border-secondary/60 ring-1 ring-secondary/25 bg-card"
+                  : isSelected
+                    ? "border-primary/40 bg-card"
+                    : "bg-card/75"
+              }`}
+            >
+              <div>
+                {/* Top Row: Plan Name & Badge */}
+                <div className="flex items-center justify-between gap-2 mb-3">
+                  <h3 className="font-extrabold text-base text-foreground">{plan.name}</h3>
+                  {plan.savingsBadge && (
+                    <Badge
+                      className={`border-0 text-[10px] font-bold px-2 py-0.5 rounded-lg ${
+                        plan.bestValue
+                          ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                          : "bg-secondary/15 text-secondary"
+                      }`}
+                    >
                       {plan.savingsBadge}
                     </Badge>
-                  </div>
-                )}
-
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <h3 className="font-bold text-lg text-foreground">{plan.name}</h3>
-                    {plan.badge && (
-                      <span className="text-[10px] font-extrabold text-primary bg-primary/10 px-2 py-0.5 rounded-full uppercase">
-                        {plan.badge}
-                      </span>
-                    )}
-                  </div>
-
-                  <p className="text-xs text-muted-foreground min-h-[32px]">{plan.description}</p>
-
-                  {/* Price */}
-                  <div className="pt-2 pb-3 border-y border-border">
-                    <div className="flex items-baseline gap-1">
-                      <span className="text-3xl sm:text-4xl font-black text-foreground">
-                        ${plan.price.toLocaleString("es-AR")}
-                      </span>
-                      <span className="text-xs text-muted-foreground font-semibold">ARS</span>
-                    </div>
-                    <p className="text-xs text-muted-foreground font-medium mt-1">
-                      {plan.equivalentMonthly ? (
-                        <>
-                          Equivale a <strong className="text-foreground">${plan.equivalentMonthly.toLocaleString("es-AR")} ARS</strong> / mes
-                        </>
-                      ) : (
-                        "Facturación mensual"
-                      )}
-                    </p>
-                  </div>
-
-                  {/* Features List */}
-                  <div className="space-y-2.5 pt-2">
-                    <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Incluye:</p>
-                    {plan.features.map((feat, idx) => (
-                      <div key={idx} className="flex items-start gap-2.5 text-xs text-foreground/90">
-                        <div className="p-0.5 rounded-full bg-emerald-500/15 text-emerald-500 shrink-0 mt-0.5">
-                          <Check className="w-3.5 h-3.5" />
-                        </div>
-                        <span>{feat}</span>
-                      </div>
-                    ))}
-                  </div>
+                  )}
                 </div>
 
-                {/* Action Button (Hidden in Android TWA to comply with Google Play Payments Policy) */}
-                {!isPlayApp && (
-                  <div className="pt-6 mt-4">
+                {/* Price Display */}
+                <div className="mb-3">
+                  <div className="flex items-baseline gap-1">
+                    <span className="text-3xl font-black tracking-tight text-foreground">
+                      {playBillingAvailable && playProduct?.formattedPrice && plan.id === "monthly"
+                        ? playProduct.formattedPrice
+                        : `$${displayMonthly.toLocaleString("es-AR")}`}
+                    </span>
+                    <span className="text-xs font-semibold text-muted-foreground">/ mes</span>
+                  </div>
+                  <p className="text-[11px] text-muted-foreground font-medium mt-1">
+                    {plan.id === "monthly"
+                      ? "Facturación mensual"
+                      : `Total: ${
+                          playBillingAvailable && playProduct?.formattedPrice
+                            ? playProduct.formattedPrice
+                            : `$${plan.price.toLocaleString("es-AR")} ARS`
+                        } cada ${plan.period}`}
+                  </p>
+                </div>
+
+                <p className="text-xs text-muted-foreground leading-relaxed mb-4">
+                  {plan.description}
+                </p>
+              </div>
+
+              {/* Action CTA */}
+              <div className="pt-3 border-t border-border/60">
+                {isPlayApp ? (
+                  playBillingAvailable ? (
                     <Button
                       onClick={(e) => {
                         e.stopPropagation();
-                        handleCheckout(plan);
+                        handlePlayCheckout(plan);
                       }}
                       disabled={processingPlan === plan.id || !subscription.canManage}
-                      className={`w-full h-12 rounded-xl font-bold text-xs sm:text-sm gap-2 shadow-sm transition-all ${isSelected
-                          ? "bg-primary text-primary-foreground hover:bg-primary/90"
-                          : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
-                        }`}
+                      className={`w-full h-10 rounded-xl font-bold text-xs gap-1.5 ${
+                        plan.popular
+                          ? "bg-secondary text-primary-foreground hover:opacity-90"
+                          : "bg-muted hover:bg-muted/80 text-foreground border border-border/70"
+                      }`}
                     >
                       {processingPlan === plan.id ? (
                         <>
-                          <Loader2 className="w-4 h-4 animate-spin" />
-                          Generando Pago...
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          Procesando...
                         </>
                       ) : isCurrentActive ? (
-                        <>
-                          <CreditCard className="w-4 h-4" />
-                          Renovar {plan.name}
-                        </>
+                        "Plan Activo"
                       ) : (
-                        <>
-                          <CreditCard className="w-4 h-4" />
-                          Pagar con Mercado Pago
-                        </>
+                        "Suscribirse con Google Play"
                       )}
                     </Button>
-                  </div>
+                  ) : (
+                    <div className="h-10 rounded-xl bg-muted/60 border border-border/70 flex items-center justify-center text-[11px] font-semibold text-muted-foreground px-3">
+                      Disponible vía Google Play
+                    </div>
+                  )
+                ) : (
+                  <Button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleWebCheckout(plan);
+                    }}
+                    disabled={processingPlan === plan.id || !subscription.canManage}
+                    className={`w-full h-10 rounded-xl font-bold text-xs gap-1.5 ${
+                      plan.popular
+                        ? "bg-secondary text-primary-foreground hover:opacity-90"
+                        : "bg-muted hover:bg-muted/80 text-foreground border border-border/70"
+                    }`}
+                  >
+                    {processingPlan === plan.id ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        Conectando...
+                      </>
+                    ) : isCurrentActive ? (
+                      "Renovar Plan"
+                    ) : (
+                      `Activar ${plan.name}`
+                    )}
+                  </Button>
                 )}
-              </Card>
-            );
-          })}
-        </div>
-
-        {/* Compact AI Architecture Strip */}
-        <div className="p-4 sm:p-5 rounded-2xl surface-glass flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-indigo-500/15 text-indigo-500 border border-indigo-500/25 shrink-0">
-              <Sparkles className="w-4.5 h-4.5" />
-            </div>
-            <div>
-              <h4 className="text-sm font-bold text-foreground">Asistente Musical de Nueva Generación</h4>
-              <p className="text-xs text-muted-foreground">Bases de datos musicales + IA rápida</p>
-            </div>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-muted/60 border border-border/70 text-xs font-semibold text-foreground">
-              <Music className="w-3.5 h-3.5 text-indigo-500" /> Letras Reales
-            </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-muted/60 border border-border/70 text-xs font-semibold text-foreground">
-              <Zap className="w-3.5 h-3.5 text-amber-500" /> Acordes al Instante
-            </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-muted/60 border border-border/70 text-xs font-semibold text-foreground">
-              <Crown className="w-3.5 h-3.5 text-emerald-500" /> Cupo Ampliado
-            </span>
-          </div>
-        </div>
-
-        {/* Security & Payment Methods Badge (Web only) */}
-        {isPlayApp ? (
-          <div className="p-4 rounded-2xl bg-muted/40 border border-border flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-primary/10 text-primary shrink-0">
-              <ShieldCheck className="w-5 h-5" />
-            </div>
-            <div>
-              <p className="text-xs font-bold text-foreground">Información del Plan del Grupo</p>
-              <p className="text-[11px] text-muted-foreground">
-                Aquí puedes consultar el estado de tu membresía y el consumo diario de IA. La gestión administrativa del plan se realiza por el administrador de la cuenta.
-              </p>
-            </div>
-          </div>
-        ) : (
-          <div className="p-4 rounded-2xl bg-muted/40 border border-border flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
-            <div className="flex items-center gap-3">
-              <div className="p-2.5 rounded-xl bg-blue-500/10 text-blue-500 shrink-0">
-                <ShieldCheck className="w-5 h-5" />
               </div>
-              <div>
-                <p className="text-xs font-bold text-foreground">Pagos Seguros y Procesados por Mercado Pago</p>
-                <p className="text-[11px] text-muted-foreground">
-                  Acepta Tarjeta de Débito/Crédito, Dinero en cuenta de Mercado Pago, Rapipago, Pago Fácil y Transferencias.
-                </p>
-              </div>
-            </div>
-            <Badge variant="outline" className="text-xs font-semibold text-muted-foreground border-border px-3 py-1">
-              Garantía 100% Segura
-            </Badge>
-          </div>
-        )}
+            </Card>
+          );
+        })}
       </div>
 
-      {/* Payment History Section */}
-      {payments.length > 0 && (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between pb-2 border-b border-border">
-            <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-muted-foreground" />
-              Historial de Pagos del Grupo
-            </h3>
-            <span className="text-xs text-muted-foreground">{payments.length} transacciones</span>
+      {/* Clean Básico vs Ministerio Pro Comparison */}
+      <Card className="surface-glass rounded-2xl overflow-hidden mb-8">
+        <div className="px-4 sm:px-5 py-3.5 border-b border-border/70 flex items-center justify-between">
+          <h2 className="text-sm font-extrabold text-foreground">Básico vs. Ministerio Pro</h2>
+          <span className="text-[11px] font-semibold text-muted-foreground">Comparativa rápida</span>
+        </div>
+
+        <div className="divide-y divide-border/60 text-xs">
+          <div className="grid grid-cols-12 px-4 sm:px-5 py-2.5 bg-muted/40 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+            <div className="col-span-6">Funcionalidad</div>
+            <div className="col-span-3 text-center">Básico</div>
+            <div className="col-span-3 text-center text-secondary">Pro</div>
           </div>
 
-          <Card className="border-border rounded-2xl overflow-hidden bg-card">
+          {COMPARISON_ROWS.map((row) => (
+            <div key={row.label} className="grid grid-cols-12 px-4 sm:px-5 py-3 items-center">
+              <div className="col-span-6 font-semibold text-foreground pr-2">{row.label}</div>
+              <div className="col-span-3 text-center text-muted-foreground flex justify-center">
+                {row.basic ? (
+                  <span>{row.basic}</span>
+                ) : (
+                  <Minus className="w-3.5 h-3.5 text-muted-foreground/40" />
+                )}
+              </div>
+              <div className="col-span-3 text-center font-bold text-emerald-600 dark:text-emerald-400 flex items-center justify-center gap-1">
+                <Check className="w-3.5 h-3.5 shrink-0" />
+                <span className="hidden sm:inline">{row.pro}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </Card>
+
+      {/* Payment History (when available) */}
+      {payments.length > 0 && (
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-extrabold text-foreground">
+              Historial de Pagos
+            </h3>
+            <span className="text-xs text-muted-foreground">{payments.length} registros</span>
+          </div>
+
+          <Card className="surface-glass rounded-2xl overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left">
-                <thead className="bg-muted/50 text-muted-foreground uppercase font-bold text-[10px] border-b border-border">
+                <thead className="bg-muted/50 text-muted-foreground uppercase font-bold text-[10px] border-b border-border/70">
                   <tr>
-                    <th className="p-3.5">Fecha</th>
-                    <th className="p-3.5">Plan</th>
-                    <th className="p-3.5">Monto</th>
-                    <th className="p-3.5">Medio</th>
-                    <th className="p-3.5">Estado</th>
+                    <th className="p-3">Fecha</th>
+                    <th className="p-3">Plan</th>
+                    <th className="p-3">Monto</th>
+                    <th className="p-3">Medio</th>
+                    <th className="p-3">Estado</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border">
+                <tbody className="divide-y divide-border/60">
                   {payments.map((p) => (
                     <tr key={p.id} className="hover:bg-muted/20 transition-colors">
-                      <td className="p-3.5 font-medium text-foreground">
-                        {p.created_at ? format(new Date(p.created_at), "dd/MM/yyyy HH:mm") : "-"}
+                      <td className="p-3 font-medium text-foreground">
+                        {p.created_at ? format(new Date(p.created_at), "dd/MM/yyyy") : "-"}
                       </td>
-                      <td className="p-3.5 capitalize font-semibold text-foreground">
+                      <td className="p-3 capitalize font-semibold text-foreground">
                         {p.plan === "annual" ? "Anual" : p.plan === "quarterly" ? "Trimestral" : "Mensual"}
                       </td>
-                      <td className="p-3.5 font-bold text-foreground">
+                      <td className="p-3 font-bold text-foreground">
                         ${Number(p.amount).toLocaleString("es-AR")} ARS
                       </td>
-                      <td className="p-3.5 text-muted-foreground uppercase text-[10px]">
-                        {p.payment_type || (isPlayApp ? "Procesador autorizado" : "Mercado Pago")}
+                      <td className="p-3 text-muted-foreground uppercase text-[10px]">
+                        {p.payment_type === "google_play"
+                          ? "Google Play"
+                          : p.payment_type || (isPlayApp ? "Google Play" : "Mercado Pago")}
                       </td>
-                      <td className="p-3.5">
+                      <td className="p-3">
                         <Badge
-                          className={`text-[10px] uppercase font-extrabold px-2 py-0.5 ${p.status === "approved"
-                              ? "bg-emerald-500/15 text-emerald-500 border-emerald-500/30"
-                              : "bg-amber-500/15 text-amber-500 border-amber-500/30"
-                            }`}
+                          className={`text-[10px] uppercase font-bold px-2 py-0 border-0 ${
+                            p.status === "approved"
+                              ? "bg-emerald-500/15 text-emerald-500"
+                              : "bg-amber-500/15 text-amber-500"
+                          }`}
                         >
                           {p.status === "approved" ? "Aprobado" : p.status}
                         </Badge>

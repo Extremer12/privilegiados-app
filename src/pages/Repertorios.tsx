@@ -37,6 +37,8 @@ import { Setlist } from '@/components/repertorios/types';
 import { useAuth } from '@/hooks/useAuth';
 import { useUserRole } from '@/hooks/useUserRole';
 import { useGroup } from '@/hooks/useGroupContext';
+import { useSubscription, FREE_PLAN_LIMITS } from '@/hooks/useSubscription';
+import { ProUpgradeDialog } from '@/components/subscription/ProUpgradeDialog';
 import { supabase } from '@/integrations/supabase/client';
 import { createLiveSession } from '@/services/setlistService';
 import { toast } from 'sonner';
@@ -63,6 +65,12 @@ const Repertorios = () => {
   const [helpDialogOpen, setHelpDialogOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('all');
   const [setlistToDelete, setSetlistToDelete] = useState<string | null>(null);
+  const [upgradePrompt, setUpgradePrompt] = useState<{ open: boolean; title: string; desc: string }>({
+    open: false,
+    title: '',
+    desc: '',
+  });
+  const subscription = useSubscription();
   const [page, setPage] = useState(1);
   const ITEMS_PER_PAGE = 12;
 
@@ -106,6 +114,14 @@ const Repertorios = () => {
   });
 
   const handleStartLive = async (setlist: Setlist) => {
+    if (!subscription.isProAccess) {
+      setUpgradePrompt({
+        open: true,
+        title: 'Sesión En Vivo Sincronizada',
+        desc: 'Dirige cultos en vivo con modo atril, scroll sincronizado y transposición en tiempo real para todo tu equipo.',
+      });
+      return;
+    }
     try {
       const isAuthorized = isLeader || isGroupLeader || isGroupAdmin || (setlist.created_by === user?.id);
       if (!isAuthorized) {
@@ -186,6 +202,19 @@ const Repertorios = () => {
     }
   };
 
+  const handleOpenCreate = () => {
+    vibrateLight();
+    if (!subscription.isProAccess && setlists.length >= FREE_PLAN_LIMITS.maxSetlists) {
+      setUpgradePrompt({
+        open: true,
+        title: 'Repertorios Ilimitados',
+        desc: `El Plan Básico incluye hasta ${FREE_PLAN_LIMITS.maxSetlists} repertorios. Activa Ministerio Pro para crear repertorios ilimitados.`,
+      });
+      return;
+    }
+    setCreateDialogOpen(true);
+  };
+
   // setlists ya están filtrados por el servidor según el tab activo
   const filteredSetlists = setlists;
 
@@ -240,10 +269,7 @@ const Repertorios = () => {
             </div>
             
             <Button
-              onClick={() => {
-                vibrateLight();
-                setCreateDialogOpen(true);
-              }}
+              onClick={handleOpenCreate}
               className="hidden sm:flex h-12 px-6 rounded-xl bg-secondary text-primary-foreground hover:opacity-90 font-bold text-sm gap-2 shadow-lg shadow-secondary/20 active:scale-[0.97] transition-all"
             >
               <Plus className="h-5 w-5" />
@@ -311,7 +337,7 @@ const Repertorios = () => {
                 Crea tu primer repertorio para organizar las canciones del próximo servicio
               </p>
               <Button 
-                onClick={() => setCreateDialogOpen(true)} 
+                onClick={handleOpenCreate} 
                 className="gap-2 bg-secondary text-primary-foreground hover:bg-secondary/90 h-12 px-6 rounded-xl font-bold"
               >
                 <Plus className="h-4 w-4" />
@@ -456,7 +482,14 @@ const Repertorios = () => {
       <FloatingActionButton 
         icon={<Plus className="h-6 w-6" />}
         label="Nuevo Repertorio"
-        onClick={() => setCreateDialogOpen(true)}
+        onClick={handleOpenCreate}
+      />
+
+      <ProUpgradeDialog
+        open={upgradePrompt.open}
+        onOpenChange={(open) => setUpgradePrompt((prev) => ({ ...prev, open }))}
+        featureTitle={upgradePrompt.title}
+        featureDescription={upgradePrompt.desc}
       />
     </>
   );

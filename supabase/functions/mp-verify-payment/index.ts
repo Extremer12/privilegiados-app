@@ -8,9 +8,9 @@ const corsHeaders = {
 };
 
 const PLAN_PRICES: Record<string, number> = {
-  monthly: 30000,
-  quarterly: 75000,
-  annual: 240000,
+  monthly: 6900,
+  quarterly: 16900,
+  annual: 53900,
 };
 
 function jsonResponse(body: unknown, status = 200) {

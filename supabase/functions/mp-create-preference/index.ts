@@ -8,9 +8,9 @@ const corsHeaders = {
 };
 
 const PLANS: Record<string, { name: string; price: number; period: string }> = {
-  monthly: { name: "Plan Mensual", price: 30000, period: "por mes" },
-  quarterly: { name: "Plan Trimestral", price: 75000, period: "por 3 meses" },
-  annual: { name: "Plan Anual", price: 240000, period: "por 1 año" },
+  monthly: { name: "Ministerio Pro Mensual", price: 6900, period: "por mes" },
+  quarterly: { name: "Ministerio Pro Trimestral", price: 16900, period: "por 3 meses" },
+  annual: { name: "Ministerio Pro Anual", price: 53900, period: "por 1 año" },
 };
 
 const ALLOWED_ORIGINS = [

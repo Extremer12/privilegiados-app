@@ -1,8 +1,13 @@
+import { useState } from "react";
+import { Play } from "lucide-react";
+
 interface YouTubePlayerProps {
   url: string;
 }
 
 export const YouTubePlayer = ({ url }: YouTubePlayerProps) => {
+  const [isPlaying, setIsPlaying] = useState(false);
+
   const getVideoId = (youtubeUrl: string): string | null => {
     const patterns = [
       /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([^&\n?#]+)/,
@@ -28,15 +33,37 @@ export const YouTubePlayer = ({ url }: YouTubePlayerProps) => {
   }
 
   return (
-    <div className="relative w-full aspect-video rounded-xl overflow-hidden shadow-lg bg-background/30">
-      <iframe
-        src={`https://www.youtube.com/embed/${videoId}?rel=0&modestbranding=1`}
-        title="YouTube video player"
-        frameBorder="0"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-        allowFullScreen
-        className="absolute inset-0 w-full h-full"
-      />
+    <div
+      className="relative w-full overflow-hidden rounded-2xl bg-black shadow-md"
+      style={{ paddingBottom: "56.25%", height: 0 }}
+    >
+      {!isPlaying ? (
+        <button
+          type="button"
+          onClick={() => setIsPlaying(true)}
+          className="group absolute inset-0 w-full h-full flex items-center justify-center cursor-pointer focus:outline-none"
+          aria-label="Reproducir video de YouTube"
+        >
+          <img
+            src={`https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`}
+            alt="Miniatura del video"
+            className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+            loading="lazy"
+          />
+          <div className="absolute inset-0 bg-black/25 group-hover:bg-black/15 transition-colors" />
+          <div className="relative z-10 w-14 h-14 rounded-full bg-secondary text-primary-foreground shadow-xl flex items-center justify-center transition-transform duration-200 group-hover:scale-110">
+            <Play className="w-6 h-6 fill-current ml-0.5" />
+          </div>
+        </button>
+      ) : (
+        <iframe
+          src={`https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1`}
+          title="YouTube video player"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowFullScreen
+          style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", border: 0 }}
+        />
+      )}
     </div>
   );
 };

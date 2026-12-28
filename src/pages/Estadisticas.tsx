@@ -1,10 +1,14 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { useGroup } from "@/hooks/useGroupContext";
 import { useAuth } from "@/hooks/useAuth";
-import { BarChart3, Music, Users, CalendarDays, LineChart } from "lucide-react";
+import { useSubscription } from "@/hooks/useSubscription";
+import { ProUpgradeDialog } from "@/components/subscription/ProUpgradeDialog";
+import { BarChart3, Music, Users, CalendarDays, LineChart, Crown } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Loader } from "@/components/ui/loader";
 
 // Components
@@ -21,9 +25,12 @@ const TABS = [
 ];
 
 const Estadisticas = () => {
+  const navigate = useNavigate();
   const { user } = useAuth();
   const { activeGroup } = useGroup();
+  const subscription = useSubscription();
   const [activeTab, setActiveTab] = useState("overview");
+  const [upgradeOpen, setUpgradeOpen] = useState(false);
 
   const { data: statsData, isLoading } = useQuery({
     queryKey: ["service_stats", activeGroup?.id],
@@ -209,7 +216,13 @@ const Estadisticas = () => {
             return (
               <motion.button
                 key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
+                onClick={() => {
+                  if (!subscription.isProAccess && tab.id !== "overview") {
+                    setUpgradeOpen(true);
+                    return;
+                  }
+                  setActiveTab(tab.id);
+                }}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.05 }}
@@ -234,6 +247,25 @@ const Estadisticas = () => {
             );
           })}
         </div>
+
+        {/* ── Pro Upgrade Banner (when on Basic Free) ── */}
+        {!subscription.isProAccess && (
+          <div className="mb-6 p-3.5 rounded-2xl surface-glass flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Crown className="w-4 h-4 text-secondary shrink-0" />
+              <p className="text-xs font-semibold text-foreground truncate">
+                Ranking de canciones, participación e historial completo disponibles en Ministerio Pro.
+              </p>
+            </div>
+            <Button
+              size="sm"
+              onClick={() => navigate("/membresia")}
+              className="h-8 px-3 rounded-xl bg-secondary text-primary-foreground font-bold text-xs shrink-0"
+            >
+              Ver Pro
+            </Button>
+          </div>
+        )}
 
         {/* ── Content Area ── */}
         {isLoading ? (
@@ -272,6 +304,13 @@ const Estadisticas = () => {
           </AnimatePresence>
         )}
       </div>
+
+      <ProUpgradeDialog
+        open={upgradeOpen}
+        onOpenChange={setUpgradeOpen}
+        featureTitle="Estadísticas Avanzadas del Ministerio"
+        featureDescription="Accede al ranking de canciones más tocadas, participación por integrante e historial completo de cultos."
+      />
     </div>
   );
 };

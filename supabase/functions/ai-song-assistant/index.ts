@@ -7,7 +7,13 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-const MODELS = [
+const FAST_MODELS = [
+  "gemini-2.5-flash-lite",
+  "gemini-2.5-flash",
+  "gemini-flash-latest",
+];
+
+const PRO_MODELS = [
   "gemini-2.5-flash",
   "gemini-2.5-flash-lite",
   "gemini-flash-latest",
@@ -44,10 +50,15 @@ function jsonResponse(body: unknown, status = 200) {
   });
 }
 
-async function callGemini(prompt: string, systemInstruction: string, apiKey: string) {
+async function callGemini(
+  prompt: string,
+  systemInstruction: string,
+  apiKey: string,
+  models: string[] = FAST_MODELS,
+) {
   let lastError = "No se pudo conectar con Gemini.";
 
-  for (const model of MODELS) {
+  for (const model of models) {
     try {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
       const controller = new AbortController();
@@ -193,7 +204,7 @@ REGLAS DE ORO:
       const systemInstruction =
         "Eres un formateador y transcriptor musical experto para cancioneros de alabanza cristiana. Tu trabajo es estructurar la letra dada y agregar los acordes reales sin alterar ninguna palabra del texto original. Puedes usar tanto cifrado inglés (C, D, Em) como cifrado en español (Do, Re, Mim, Lam) según se solicite.";
 
-      const result = await callGemini(prompt, systemInstruction, geminiApiKey);
+      const result = await callGemini(prompt, systemInstruction, geminiApiKey, FAST_MODELS);
       return jsonResponse({
         ...result,
         title: result.title || songMatch.title,
@@ -213,7 +224,7 @@ REGLAS DE ORO:
       const prompt = `Analiza, formatea y organiza el siguiente texto de canción con acordes:
 
 ---
-${rawContent.slice(0, 12000)}
+${rawContent.slice(0, 6000)}
 ---
 
 ${targetKey && targetKey !== "Original" ? `Transporta todos los acordes a la tonalidad de ${targetKey}.` : "Mantén la tonalidad original del texto."}
@@ -224,6 +235,7 @@ Estructura las secciones con etiquetas estándar [Intro], [Verso 1], [Coro], [Pu
         prompt,
         "Eres un formateador y estructurador de acordes y partituras de canciones cristianas. No inventes versos que no estén en el texto proporcionado.",
         geminiApiKey,
+        FAST_MODELS,
       );
       return jsonResponse(result);
     }
@@ -239,7 +251,7 @@ Estructura las secciones con etiquetas estándar [Intro], [Verso 1], [Coro], [Pu
 ${author ? `- Autor / Intérprete: "${author}"` : ""}
 - Letra actual existente:
 ---
-${lyrics.slice(0, 12000)}
+${lyrics.slice(0, 6000)}
 ---
 
 ${targetKey && targetKey !== "Original" ? `- Tonalidad solicitada: ${targetKey}.` : "- Usar la tonalidad original oficial."}
@@ -254,6 +266,7 @@ INSTRUCCIONES CLAVE:
         prompt,
         "Eres un transcriptor musical experto para cancioneros cristianos.",
         geminiApiKey,
+        PRO_MODELS,
       );
       return jsonResponse(result);
     }

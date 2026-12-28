@@ -25,6 +25,8 @@ import { useForoRealtime } from "@/hooks/useForoRealtime";
 import {
   Sheet,
   SheetContent,
+  SheetDescription,
+  SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
 
@@ -191,80 +193,79 @@ const Foro = () => {
   return (
     <>
       <main className="flex-1 pt-20 pb-24 md:pb-4 px-3 sm:px-4 flex flex-col w-full">
-        <div className="max-w-4xl mx-auto w-full flex flex-col h-[calc(100vh-180px)] md:h-[calc(100vh-120px)]">
-          {/* Header */}
-          <motion.div className="mb-8" initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 px-2">
-              <div>
-                <h1 className="text-3xl md:text-4xl font-black tracking-tight text-foreground">Comunidad</h1>
-                <div className="flex items-center gap-3 mt-3">
-                  <div className="flex items-center gap-1.5">
-                    <div className={`w-1.5 h-1.5 rounded-full ${isConnected ? "bg-green-500 animate-pulse" : "bg-red-500"}`} />
-                    <span className="text-[10px] uppercase tracking-widest text-muted-foreground/60 font-medium">
-                      {isConnected ? "En tiempo real" : "Desconectado"}
-                    </span>
+        <div className="max-w-4xl mx-auto w-full flex flex-col h-[calc(100dvh-176px)] md:h-[calc(100dvh-100px)]">
+          {/* Unified Chat Surface */}
+          <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="flex-1 flex flex-col overflow-hidden">
+            <Card className="flex-1 flex flex-col surface-glass rounded-2xl overflow-hidden">
+              {/* Integrated Chat Header */}
+              <div className="px-4 py-3 border-b border-border/70 bg-card/60 flex items-center justify-between gap-3 shrink-0">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="relative flex items-center justify-center w-9 h-9 rounded-xl bg-secondary/15 border border-secondary/25 shrink-0">
+                    <MessageCircle className="w-4.5 h-4.5 text-secondary" />
+                    <span className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-card ${isConnected ? "bg-emerald-500" : "bg-rose-500"}`} />
                   </div>
-                  <span className="text-muted-foreground/20 text-xs">•</span>
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-[10px] uppercase tracking-widest text-secondary font-bold">{onlineUsers.length}</span>
-                    <span className="text-[10px] uppercase tracking-widest text-muted-foreground/60 font-medium">Conectados</span>
+                  <div className="min-w-0">
+                    <h1 className="text-sm font-extrabold text-foreground truncate leading-tight">
+                      Chat del Ministerio
+                    </h1>
+                    <p className="text-[11px] font-medium text-muted-foreground flex items-center gap-1.5">
+                      <span>{isConnected ? "En línea" : "Reconectando..."}</span>
+                      <span>·</span>
+                      <span className="text-secondary font-semibold">
+                        {onlineUsers.length} {onlineUsers.length === 1 ? "conectado" : "conectados"}
+                      </span>
+                    </p>
                   </div>
                 </div>
-              </div>
 
-              <div className="flex items-center gap-4">
-                {onlineUsers.length > 0 && (
-                  <motion.div className="flex items-center gap-3" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }}>
-                    <div className="flex -space-x-3">
-                      {onlineUsers.slice(0, 5).map((userId, index) => {
+                <div className="flex items-center gap-2 shrink-0">
+                  {onlineUsers.length > 0 && (
+                    <div className="hidden xs:flex -space-x-2">
+                      {onlineUsers.slice(0, 4).map((userId) => {
                         const profile = profiles[userId];
                         return (
-                          <motion.div key={userId} initial={{ scale: 0, x: -10 }} animate={{ scale: 1, x: 0 }} transition={{ delay: index * 0.05, type: "spring", stiffness: 300 }}>
-                            <Avatar className="w-10 h-10 squircle-sm border-4 border-background relative z-10 shadow-xl">
-                              <AvatarImage src={profile?.avatar_url || undefined} />
-                              <AvatarFallback className="bg-muted text-muted-foreground text-[10px] uppercase font-bold">
-                                {profile?.full_name?.charAt(0) || "?"}
-                              </AvatarFallback>
-                            </Avatar>
-                          </motion.div>
+                          <Avatar key={userId} className="w-7 h-7 rounded-lg border-2 border-card shadow-sm">
+                            <AvatarImage src={profile?.avatar_url || undefined} />
+                            <AvatarFallback className="bg-muted text-muted-foreground text-[10px] uppercase font-bold rounded-lg">
+                              {profile?.full_name?.charAt(0) || "?"}
+                            </AvatarFallback>
+                          </Avatar>
                         );
                       })}
-                      {onlineUsers.length > 5 && (
-                        <div className="w-10 h-10 squircle-sm bg-muted border-4 border-background flex items-center justify-center relative z-0">
-                          <span className="text-[10px] text-muted-foreground/60 font-bold">+{onlineUsers.length - 5}</span>
+                      {onlineUsers.length > 4 && (
+                        <div className="w-7 h-7 rounded-lg bg-muted border-2 border-card flex items-center justify-center">
+                          <span className="text-[10px] text-muted-foreground font-bold">+{onlineUsers.length - 4}</span>
                         </div>
                       )}
                     </div>
-                  </motion.div>
-                )}
+                  )}
 
-                <Sheet>
-                  <SheetTrigger asChild>
-                    <Button variant="ghost" size="icon" className="w-12 h-12 rounded-2xl bg-secondary/10 text-secondary hover:bg-secondary/20 transition-all border border-secondary/20">
-                      <FolderOpen className="w-5 h-5" />
-                    </Button>
-                  </SheetTrigger>
-                  <SheetContent className="p-0 border-l border-border w-full sm:max-w-md bg-card">
-                    <ChatFilesPanel messages={messages} />
-                  </SheetContent>
-                </Sheet>
+                  <Sheet>
+                    <SheetTrigger asChild>
+                      <Button variant="ghost" size="sm" className="h-8 px-2.5 rounded-xl bg-muted/60 hover:bg-secondary/15 text-muted-foreground hover:text-secondary border border-border/70 gap-1.5 text-xs font-semibold" title="Archivos compartidos">
+                        <FolderOpen className="w-3.5 h-3.5" />
+                        <span className="hidden sm:inline">Archivos</span>
+                      </Button>
+                    </SheetTrigger>
+                    <SheetContent className="p-0 border-l border-border w-full sm:max-w-md bg-card">
+                      <SheetTitle className="sr-only">Multimedia y Archivos</SheetTitle>
+                      <SheetDescription className="sr-only">Archivos compartidos en el chat</SheetDescription>
+                      <ChatFilesPanel messages={messages} />
+                    </SheetContent>
+                  </Sheet>
+                </div>
               </div>
-            </div>
-          </motion.div>
 
-          {/* Chat Container */}
-          <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.1 }} className="flex-1 flex flex-col overflow-hidden">
-            <Card className="flex-1 flex flex-col bg-gradient-to-b from-card/95 to-card/80 backdrop-blur-xl border-secondary/20 overflow-hidden shadow-2xl">
               {messagesLoading ? (
                 <div className="flex-1 flex items-center justify-center">
-                  <div className="flex flex-col items-center gap-4">
+                  <div className="flex flex-col items-center gap-3">
                     <div className="loader" />
-                    <span className="text-muted-foreground text-sm">Cargando mensajes...</span>
+                    <span className="text-muted-foreground text-xs font-medium">Cargando conversación...</span>
                   </div>
                 </div>
               ) : (
                 <>
-                  <div ref={messagesContainerRef} className="flex-1 overflow-y-auto p-4 space-y-1 relative">
+                  <div ref={messagesContainerRef} className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-2 relative">
                     {messages.length === 0 ? (
                       <div className="h-full flex items-center justify-center">
                         <EmptyState
@@ -309,18 +310,19 @@ const Foro = () => {
 
                   <AnimatePresence>
                     {showScrollButton && (
-                      <motion.button initial={{ opacity: 0, scale: 0.8, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.8, y: 20 }} className="absolute bottom-24 right-6 w-12 h-12 rounded-full bg-secondary text-secondary-foreground shadow-lg flex items-center justify-center z-10" onClick={scrollToBottom} whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
-                        <ArrowDown className="w-5 h-5" />
+                      <motion.button initial={{ opacity: 0, scale: 0.8, y: 12 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.8, y: 12 }} className="absolute bottom-20 right-4 w-9 h-9 rounded-full bg-secondary text-primary-foreground shadow-lg flex items-center justify-center z-10" onClick={scrollToBottom} whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.92 }}>
+                        <ArrowDown className="w-4 h-4" />
                       </motion.button>
                     )}
                   </AnimatePresence>
 
-                  <div className="border-t border-border/30 p-4 bg-gradient-to-t from-background/60 to-transparent backdrop-blur-md">
+                  {/* Unified Modern Composer */}
+                  <div className="border-t border-border/70 p-2.5 sm:p-3 bg-card/70 backdrop-blur-md">
                     <AnimatePresence>
                       {showEmojis && (
-                        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }} className="flex gap-2 mb-3 p-2 bg-card/80 rounded-xl border border-border/30">
+                        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }} className="flex items-center justify-around gap-1 mb-2 p-1.5 bg-muted/80 rounded-xl border border-border/70">
                           {QUICK_REACTIONS.map((emoji) => (
-                            <motion.button key={emoji} className="text-2xl p-2 rounded-lg hover:bg-secondary/20 transition-colors" whileHover={{ scale: 1.2 }} whileTap={{ scale: 0.9 }} onClick={() => addEmoji(emoji)}>
+                            <motion.button key={emoji} type="button" className="text-xl p-1.5 rounded-lg hover:bg-secondary/20 transition-colors" whileHover={{ scale: 1.15 }} whileTap={{ scale: 0.9 }} onClick={() => addEmoji(emoji)}>
                               {emoji}
                             </motion.button>
                           ))}
@@ -328,46 +330,36 @@ const Foro = () => {
                       )}
                     </AnimatePresence>
 
-                    <form onSubmit={handleSendMessage} className="flex items-center gap-2">
+                    <form onSubmit={handleSendMessage} className="flex items-center gap-1.5 bg-background/80 border border-border/80 rounded-2xl p-1.5 focus-within:border-secondary/50 transition-colors">
                        <input ref={fileInputRef} type="file" onChange={handleFileSelect} className="hidden" accept=".pdf,.doc,.docx,.txt,.zip,.rar" />
                        <input ref={imageInputRef} type="file" onChange={handleFileSelect} className="hidden" accept="image/*" />
 
                       {!isRecording && (
                         <>
-                          <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
-                            <Button type="button" variant="ghost" size="icon" onClick={() => setShowEmojis(!showEmojis)} className={`h-11 w-11 rounded-full transition-all ${showEmojis ? "bg-secondary/20 text-secondary" : "hover:bg-secondary/20 hover:text-secondary"}`}>
-                              <Smile className="w-5 h-5" />
-                            </Button>
-                          </motion.div>
+                          <Button type="button" variant="ghost" size="icon" onClick={() => setShowEmojis(!showEmojis)} className={`h-8 w-8 rounded-xl shrink-0 transition-colors ${showEmojis ? "bg-secondary/20 text-secondary" : "text-muted-foreground hover:text-secondary hover:bg-muted"}`} title="Emojis">
+                            <Smile className="w-4 h-4" />
+                          </Button>
 
-                          <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
-                            <Button type="button" variant="ghost" size="icon" onClick={() => imageInputRef.current?.click()} disabled={uploading} className="h-11 w-11 rounded-full hover:bg-secondary/20 hover:text-secondary transition-all">
-                              <ImageIcon className="w-5 h-5" />
-                            </Button>
-                          </motion.div>
+                          <Button type="button" variant="ghost" size="icon" onClick={() => imageInputRef.current?.click()} disabled={uploading} className="h-8 w-8 rounded-xl shrink-0 text-muted-foreground hover:text-secondary hover:bg-muted transition-colors" title="Enviar imagen">
+                            <ImageIcon className="w-4 h-4" />
+                          </Button>
 
-                          <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
-                            <Button type="button" variant="ghost" size="icon" onClick={() => fileInputRef.current?.click()} disabled={uploading} className="h-11 w-11 rounded-full hover:bg-secondary/20 hover:text-secondary transition-all">
-                              {uploading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Paperclip className="w-5 h-5" />}
-                            </Button>
-                          </motion.div>
+                          <Button type="button" variant="ghost" size="icon" onClick={() => fileInputRef.current?.click()} disabled={uploading} className="h-8 w-8 rounded-xl shrink-0 text-muted-foreground hover:text-secondary hover:bg-muted transition-colors" title="Adjuntar archivo">
+                            {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Paperclip className="w-4 h-4" />}
+                          </Button>
 
-                          <div className="flex-1 relative">
-                            <Input
-                              value={message}
-                              onChange={(e) => { setMessage(e.target.value); handleTyping(); }}
-                              placeholder="Escribe un mensaje..."
-                              className="h-12 bg-background/60 backdrop-blur-sm border-border/50 focus:border-secondary/50 rounded-2xl px-5 pr-12 transition-all text-base"
-                              disabled={uploading}
-                            />
-                          </div>
+                          <Input
+                            value={message}
+                            onChange={(e) => { setMessage(e.target.value); handleTyping(); }}
+                            placeholder="Escribe un mensaje..."
+                            className="flex-1 min-w-0 h-9 border-0 bg-transparent shadow-none focus-visible:ring-0 px-2 text-sm placeholder:text-muted-foreground/70"
+                            disabled={uploading}
+                          />
 
                           {message.trim() ? (
-                            <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
-                              <Button type="submit" variant="hero" size="icon" disabled={uploading || isSending} className="h-12 w-12 rounded-full shadow-lg shadow-secondary/30">
-                                {isSending ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" />}
-                              </Button>
-                            </motion.div>
+                            <Button type="submit" variant="hero" size="icon" disabled={uploading || isSending} className="h-9 w-9 rounded-xl shrink-0 shadow-sm">
+                              {isSending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+                            </Button>
                           ) : (
                             <AudioRecordingUI
                               isRecording={isRecording}

@@ -200,8 +200,8 @@ const GrupoConfig = () => {
               <p className="text-xs font-bold text-foreground">Membresía y Planes</p>
               <p className="text-[11px] text-muted-foreground">
                 {isAndroidTWA()
-                  ? "Estado del mes de prueba, membresía y límites de IA"
-                  : "Estado del mes de prueba, límites de IA y pagos con Mercado Pago"}
+                  ? "Estado de Ministerio Pro, límites de IA y suscripción vía Google Play"
+                  : "Estado de Ministerio Pro, límites de IA y pagos del grupo"}
               </p>
             </div>
           </div>

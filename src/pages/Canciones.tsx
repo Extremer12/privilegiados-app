@@ -7,6 +7,8 @@ import { Card } from "@/components/ui/card";
 import { useAuth } from "@/hooks/useAuth";
 import { useUserRole } from "@/hooks/useUserRole";
 import { useGroup } from "@/hooks/useGroupContext";
+import { useSubscription, FREE_PLAN_LIMITS } from "@/hooks/useSubscription";
+import { ProUpgradeDialog } from "@/components/subscription/ProUpgradeDialog";
 
 import { supabase } from "@/integrations/supabase/client";
 import { fetchSongsWithProfiles } from "@/services/songService";
@@ -40,7 +42,9 @@ const Canciones = () => {
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [createEnganchadoOpen, setCreateEnganchadoOpen] = useState(false);
   const [addChoiceOpen, setAddChoiceOpen] = useState(false);
+  const [upgradeOpen, setUpgradeOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(40);
+  const subscription = useSubscription();
   const { isAdmin, isLeader, isModerator } = useUserRole();
   const { activeGroup, isGroupAdmin, isGroupLeader } = useGroup();
   const isAuthorized = isAdmin || isLeader || isModerator || isGroupAdmin || isGroupLeader;
@@ -407,6 +411,10 @@ const Canciones = () => {
         label="Nueva Canción"
         onClick={() => {
           vibrateLight();
+          if (!subscription.isProAccess && songs.length >= FREE_PLAN_LIMITS.maxSongs) {
+            setUpgradeOpen(true);
+            return;
+          }
           setAddChoiceOpen(true);
         }}
       />
@@ -512,6 +520,13 @@ const Canciones = () => {
         open={createEnganchadoOpen} 
         onOpenChange={setCreateEnganchadoOpen} 
         onCreated={() => fetchSongs()}
+      />
+
+      <ProUpgradeDialog
+        open={upgradeOpen}
+        onOpenChange={setUpgradeOpen}
+        featureTitle="Cancionero Ilimitado"
+        featureDescription={`El Plan Básico incluye hasta ${FREE_PLAN_LIMITS.maxSongs} canciones. Activa Ministerio Pro para guardar canciones ilimitadas para todo tu equipo.`}
       />
     </>
   );

@@ -328,93 +328,115 @@ const SongDetail = () => {
             <ArrowLeft className="w-4 h-4 mr-2" /> Volver
           </Button>
 
-          {/* Song Header */}
+          {/* Minimal, Full-Width Song Header */}
           <motion.div
-            initial={{ opacity: 0, y: -10 }}
+            initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
-            className="flex flex-col md:flex-row items-start md:items-center gap-5 justify-between pb-6 border-b border-border"
+            className="space-y-4 pb-2"
           >
-            <div className="flex items-center gap-4 w-full md:w-auto">
-              <div className="flex flex-col items-center justify-center w-14 h-14 rounded-full border-2 border-secondary/35 bg-muted shadow-xl flex-shrink-0">
-                <Music className="w-6 h-6 text-secondary" />
+            {/* Top Row: Subtle Badges + Compact Icon Actions */}
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <Badge className="bg-secondary/15 text-secondary border-0 rounded-lg px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider">
+                  {categoryConfig[song.category]?.label || "Otro"}
+                </Badge>
+                {song.key && (
+                  <Badge className="bg-indigo-500/12 text-indigo-600 dark:text-indigo-300 border-0 rounded-lg px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider">
+                    Tono {song.key}
+                  </Badge>
+                )}
+                {song.bpm && (
+                  <Badge variant="outline" className="text-[10px] font-semibold text-muted-foreground border-border/70 rounded-lg px-2 py-0.5">
+                    {song.bpm} BPM
+                  </Badge>
+                )}
               </div>
-              <div className="min-w-0">
-                <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                  <Badge className="bg-secondary/15 text-secondary border border-secondary/20 rounded-full px-2.5 py-0.5 text-[9px] font-black uppercase tracking-wider">
-                    {categoryConfig[song.category]?.label || "Otro"}
-                  </Badge>
-                  <Badge className="bg-purple-500/10 text-purple-600 dark:text-purple-300 border border-purple-500/20 rounded-full px-2.5 py-0.5 text-[9px] font-black uppercase tracking-wider">
-                    Tono: {song.key || "—"}
-                  </Badge>
-                  {song.bpm && (
-                    <Badge variant="outline" className="text-[9px] font-bold text-muted-foreground border-border rounded-full px-2.5 py-0.5">
-                      {song.bpm} BPM
-                    </Badge>
-                  )}
-                </div>
-                <h2 className="text-2xl md:text-3xl font-black tracking-tight text-foreground leading-tight">
-                  {song.title}
-                </h2>
-                <p className="text-xs text-muted-foreground font-semibold mt-1">
-                  por {song.author || "Autor Desconocido"}
-                </p>
+
+              <div className="flex items-center gap-1.5 flex-shrink-0">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => toggleFavoriteMutation.mutate()}
+                  className={`h-8 w-8 rounded-xl ${
+                    isFavorite 
+                      ? "bg-amber-500/15 text-amber-500" 
+                      : "bg-muted/60 text-muted-foreground hover:text-foreground"
+                  }`}
+                  title={isFavorite ? "Quitar de favoritos" : "Agregar a favoritos"}
+                >
+                  <Star className={`w-4 h-4 ${isFavorite ? "fill-amber-500 text-amber-500" : ""}`} />
+                </Button>
+
+                {isAuthorized && (
+                  <>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => navigate(`/canciones/${song.id}/editar`)}
+                      className="h-8 w-8 rounded-xl bg-muted/60 hover:bg-secondary/15 text-muted-foreground hover:text-secondary"
+                      title="Editar canción"
+                    >
+                      <Edit className="w-4 h-4" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => {
+                        vibrateLight();
+                        setShowDeleteDialog(true);
+                      }}
+                      className="h-8 w-8 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-500"
+                      title="Eliminar canción"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  </>
+                )}
               </div>
             </div>
- 
-            <div className="flex items-center gap-2 flex-shrink-0 w-full md:w-auto">
+
+            {/* Full-Width Title & Author (never truncated) */}
+            <div className="space-y-1">
+              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground leading-snug break-words">
+                {song.title}
+              </h2>
+              <p className="text-xs sm:text-sm text-muted-foreground font-medium">
+                {song.author || "Autor Desconocido"}
+              </p>
+            </div>
+
+            {/* Clean Symmetric Action Strip */}
+            <div className={`grid gap-2 ${song.lyrics ? "grid-cols-3" : "grid-cols-2"}`}>
+              {song.lyrics && (
+                <Button
+                  onClick={() => setShowPresentation(true)}
+                  size="sm"
+                  className="h-9 rounded-xl bg-secondary text-primary-foreground font-bold text-xs px-2.5 shadow-sm"
+                >
+                  <Maximize2 className="w-3.5 h-3.5 mr-1.5 shrink-0" />
+                  <span>Presentar</span>
+                </Button>
+              )}
               <Button
                 variant="ghost"
-                size="icon"
-                onClick={() => toggleFavoriteMutation.mutate()}
-                className={`h-10 w-10 rounded-xl border ${
-                  isFavorite 
-                    ? "bg-amber-500/15 text-amber-500 border-amber-500/30" 
-                    : "bg-muted/40 text-muted-foreground border-border hover:text-foreground"
-                }`}
-                title={isFavorite ? "Quitar de favoritos" : "Agregar a favoritos"}
+                size="sm"
+                className="h-9 rounded-xl bg-card/80 border border-border/70 hover:bg-muted font-semibold text-xs px-2.5"
+                onClick={() => setShowPrintPreview(true)}
               >
-                <Star className={`w-4 h-4 ${isFavorite ? "fill-amber-500 text-amber-500" : ""}`} />
+                <Printer className="w-3.5 h-3.5 mr-1.5 text-muted-foreground shrink-0" />
+                <span>Imprimir</span>
               </Button>
-
-              {isAuthorized && (
-                <>
-                  <Button
-                    onClick={() => navigate(`/canciones/${song.id}/editar`)}
-                    className="flex-1 md:flex-initial h-10 rounded-xl bg-secondary text-primary-foreground hover:opacity-90 font-bold text-xs uppercase tracking-wider shadow-md shadow-secondary/10"
-                  >
-                    <Edit className="w-3.5 h-3.5 mr-2" />
-                    Editar
-                  </Button>
-                  <Button
-                    onClick={() => {
-                      vibrateLight();
-                      setShowDeleteDialog(true);
-                    }}
-                    variant="ghost"
-                    className="flex-1 md:flex-initial h-10 rounded-xl bg-red-500/5 hover:bg-red-500/20 text-red-500 border border-red-500/10 text-xs font-bold uppercase tracking-wider"
-                  >
-                    <Trash2 className="w-3.5 h-3.5 mr-2" />
-                    Eliminar
-                  </Button>
-                </>
-              )}
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-9 rounded-xl bg-card/80 border border-border/70 hover:bg-muted font-semibold text-xs px-2.5"
+                onClick={handleShare}
+              >
+                <Share2 className="w-3.5 h-3.5 mr-1.5 text-muted-foreground shrink-0" />
+                <span>Compartir</span>
+              </Button>
             </div>
           </motion.div>
-
-          {/* Quick Action Buttons */}
-          <div className="flex flex-wrap gap-2.5">
-            {song.lyrics && (
-              <Button onClick={() => setShowPresentation(true)} className="flex-1 rounded-xl h-11 bg-secondary text-primary-foreground font-bold">
-                <Maximize2 className="w-4 h-4 mr-2" /> Presentación
-              </Button>
-            )}
-            <Button variant="outline" className="flex-1 rounded-xl h-11 border-border" onClick={() => setShowPrintPreview(true)}>
-              <Printer className="w-4 h-4 mr-2 text-muted-foreground" /> Imprimir
-            </Button>
-            <Button variant="outline" className="flex-1 rounded-xl h-11 border-border" onClick={handleShare}>
-              <Share2 className="w-4 h-4 mr-2 text-muted-foreground" /> Compartir
-            </Button>
-          </div>
 
           {/* Pending Suggestion Approval Banner */}
           {song.status === "pending" && (
@@ -527,132 +549,124 @@ const SongDetail = () => {
                 </div>
               )}
 
-              {/* Comprehensive Controls Toolbar: Mode, Notation, Transpose & Font Size */}
-              <div className="p-3 sm:p-4 bg-muted/40 border border-border rounded-2xl space-y-3">
-                {/* Line 1: View Mode & Chord Notation Toggles */}
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pb-3 border-b border-border/60">
-                  {/* View Mode: Chords vs Lyrics Only */}
-                  <div className="flex items-center p-1 bg-background rounded-xl border border-border">
+              {/* Minimal Controls Toolbar */}
+              <div className="surface-glass rounded-2xl p-2.5 sm:p-3 space-y-2">
+                {/* Row 1: View Mode + Compact Notation Toggle */}
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center p-0.5 bg-muted/60 rounded-xl border border-border/60 flex-1 sm:flex-initial">
                     <button
                       onClick={() => setViewMode("chords")}
-                      className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+                      className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                         viewMode === "chords"
                           ? "bg-secondary text-primary-foreground shadow-sm"
                           : "text-muted-foreground hover:text-foreground"
                       }`}
                     >
-                      <Music className="w-3.5 h-3.5" />
-                      Letra y Acordes
+                      Con Acordes
                     </button>
                     <button
                       onClick={() => setViewMode("lyrics_only")}
-                      className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+                      className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                         viewMode === "lyrics_only"
                           ? "bg-secondary text-primary-foreground shadow-sm"
                           : "text-muted-foreground hover:text-foreground"
                       }`}
                     >
-                      <FileText className="w-3.5 h-3.5" />
                       Solo Letra
                     </button>
                   </div>
 
-                  {/* Notation Switch (Only when showing chords) */}
                   {viewMode === "chords" && (
-                    <div className="flex items-center gap-2 justify-between sm:justify-end">
-                      <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1">
-                        <Languages className="w-3.5 h-3.5 text-secondary" /> Cifrado:
-                      </span>
-                      <div className="flex items-center p-1 bg-background rounded-xl border border-border">
-                        <button
-                          onClick={() => setChordNotation("anglo")}
-                          className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
-                            chordNotation === "anglo"
-                              ? "bg-secondary/20 text-secondary border border-secondary/30"
-                              : "text-muted-foreground hover:text-foreground"
-                          }`}
-                          title="C, D, Em, G, Am..."
-                        >
-                          Inglés (C, D, Em)
-                        </button>
-                        <button
-                          onClick={() => setChordNotation("latin")}
-                          className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
-                            chordNotation === "latin"
-                              ? "bg-secondary/20 text-secondary border border-secondary/30"
-                              : "text-muted-foreground hover:text-foreground"
-                          }`}
-                          title="Do, Re, Mim, Sol, Lam..."
-                        >
-                          Español (Do, Re, Mim)
-                        </button>
-                      </div>
+                    <div className="flex items-center p-0.5 bg-muted/60 rounded-xl border border-border/60 shrink-0">
+                      <button
+                        onClick={() => setChordNotation("anglo")}
+                        className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                          chordNotation === "anglo"
+                            ? "bg-card text-secondary shadow-sm"
+                            : "text-muted-foreground hover:text-foreground"
+                        }`}
+                        title="C, D, Em, G, Am..."
+                      >
+                        C D E
+                      </button>
+                      <button
+                        onClick={() => setChordNotation("latin")}
+                        className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                          chordNotation === "latin"
+                            ? "bg-card text-secondary shadow-sm"
+                            : "text-muted-foreground hover:text-foreground"
+                        }`}
+                        title="Do, Re, Mim, Sol, Lam..."
+                      >
+                        Do Re Mi
+                      </button>
                     </div>
                   )}
                 </div>
 
-                {/* Line 2: Transposition & Font Size Zoom */}
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-0.5">
-                  {/* Transposition */}
-                  {viewMode === "chords" && (
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">Transportar:</span>
-                      <div className="flex items-center gap-1.5">
+                {/* Row 2: Symmetric Transpose & Font Size */}
+                <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-border/50">
+                  {viewMode === "chords" ? (
+                    <div className="flex items-center gap-1 bg-muted/50 border border-border/60 rounded-xl p-0.5">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setTransposeSteps(prev => prev - 1)}
+                        className="h-7 w-7 rounded-lg p-0 font-bold text-xs hover:bg-card"
+                        title="Bajar medio tono"
+                      >
+                        -1
+                      </Button>
+                      <span className="text-xs font-bold min-w-[2.25rem] text-center text-foreground">
+                        {transposeSteps > 0 ? `+${transposeSteps}` : transposeSteps}
+                      </span>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setTransposeSteps(prev => prev + 1)}
+                        className="h-7 w-7 rounded-lg p-0 font-bold text-xs hover:bg-card"
+                        title="Subir medio tono"
+                      >
+                        +1
+                      </Button>
+                      {transposeSteps !== 0 && (
                         <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => setTransposeSteps(prev => prev - 1)}
-                          className="h-8 w-8 rounded-lg p-0 font-bold border-border bg-background hover:bg-muted"
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => setTransposeSteps(0)}
+                          className="h-7 w-7 rounded-lg text-muted-foreground hover:text-foreground"
+                          title="Restablecer tono"
                         >
-                          -1
+                          <RotateCcw className="w-3 h-3" />
                         </Button>
-                        <span className="text-xs font-bold px-2 py-1 rounded-lg bg-background border border-border min-w-[2.5rem] text-center text-foreground">
-                          {transposeSteps > 0 ? `+${transposeSteps}` : transposeSteps}
-                        </span>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => setTransposeSteps(prev => prev + 1)}
-                          className="h-8 w-8 rounded-lg p-0 font-bold border-border bg-background hover:bg-muted"
-                        >
-                          +1
-                        </Button>
-                        {transposeSteps !== 0 && (
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => setTransposeSteps(0)}
-                            className="h-8 px-2 rounded-lg text-[11px] font-semibold text-muted-foreground hover:text-foreground gap-1"
-                          >
-                            <RotateCcw className="w-3 h-3" /> Restablecer
-                          </Button>
-                        )}
-                      </div>
+                      )}
                     </div>
+                  ) : (
+                    <span className="text-[11px] font-medium text-muted-foreground pl-1">
+                      Vista de lectura
+                    </span>
                   )}
 
-                  {/* Font Size Zoom */}
-                  <div className="flex items-center gap-2 ml-auto">
-                    <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">Tamaño:</span>
-                    <div className="flex items-center gap-1 bg-background border border-border rounded-xl p-0.5">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={decreaseFontSize}
-                        className="h-7 w-7 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground"
-                      >
-                        <ZoomOut className="w-3.5 h-3.5" />
-                      </Button>
-                      <span className="text-xs font-bold text-foreground min-w-[2.5rem] text-center">{fontSize}px</span>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={increaseFontSize}
-                        className="h-7 w-7 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground"
-                      >
-                        <ZoomIn className="w-3.5 h-3.5" />
-                      </Button>
-                    </div>
+                  <div className="flex items-center gap-1 bg-muted/50 border border-border/60 rounded-xl p-0.5 ml-auto">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={decreaseFontSize}
+                      className="h-7 w-7 rounded-lg hover:bg-card text-muted-foreground hover:text-foreground"
+                      title="Reducir letra"
+                    >
+                      <ZoomOut className="w-3.5 h-3.5" />
+                    </Button>
+                    <span className="text-xs font-bold text-foreground min-w-[2.5rem] text-center">{fontSize}px</span>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={increaseFontSize}
+                      className="h-7 w-7 rounded-lg hover:bg-card text-muted-foreground hover:text-foreground"
+                      title="Aumentar letra"
+                    >
+                      <ZoomIn className="w-3.5 h-3.5" />
+                    </Button>
                   </div>
                 </div>
               </div>

@@ -85,9 +85,10 @@ export const AudioRecordingUI = ({
       variant="ghost"
       size="icon"
       onClick={onStartRecording}
-      className="h-10 w-10 rounded-full hover:bg-secondary/20 hover:text-secondary transition-all"
+      className="h-9 w-9 rounded-xl text-muted-foreground hover:bg-secondary/15 hover:text-secondary transition-colors shrink-0"
+      title="Grabar nota de voz"
     >
-      <Mic className="w-5 h-5" />
+      <Mic className="w-4 h-4" />
     </Button>
   );
 };

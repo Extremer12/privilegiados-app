@@ -2,6 +2,16 @@ import { useMemo } from "react";
 import { useGroup } from "@/hooks/useGroupContext";
 import { useUserRole } from "@/hooks/useUserRole";
 
+export const FREE_PLAN_LIMITS = {
+  maxSongs: 25,
+  maxSetlists: 3,
+  dailyAi: 1,
+} as const;
+
+export const PRO_PLAN_LIMITS = {
+  dailyAi: 30,
+} as const;
+
 export function useSubscription() {
   const { activeGroup, isGroupAdmin, isGroupLeader } = useGroup();
   const { isAdmin } = useUserRole();
@@ -14,13 +24,14 @@ export function useSubscription() {
         isTrial: true,
         isActive: false,
         isExpired: false,
+        isProAccess: true,
         daysRemaining: 30,
         plan: null,
-        planName: "Prueba Gratuita",
+        planName: "Prueba Pro (30 días)",
         trialEndsAt: null,
         subscriptionEndsAt: null,
         aiRequestsToday: 0,
-        aiLimit: 10,
+        aiLimit: 8,
         canManage: false,
       };
     }
@@ -35,8 +46,8 @@ export function useSubscription() {
     let isTrial = false;
     let isExpired = false;
     let daysRemaining = 0;
-    let planName = "Prueba Gratuita";
-    let aiLimit = 10;
+    let planName = "Prueba Pro (30 días)";
+    let aiLimit = 8;
 
     if (status === "active" && subscriptionEndsAt && subscriptionEndsAt > now) {
       isActive = true;
@@ -44,26 +55,34 @@ export function useSubscription() {
       isExpired = false;
       const diffMs = subscriptionEndsAt.getTime() - now.getTime();
       daysRemaining = Math.max(0, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
-      planName = plan === "annual" ? "Plan Anual" : plan === "quarterly" ? "Plan Trimestral" : "Plan Mensual";
-      aiLimit = 50;
+      planName =
+        plan === "annual"
+          ? "Ministerio Pro Anual"
+          : plan === "quarterly"
+            ? "Ministerio Pro Trimestral"
+            : "Ministerio Pro Mensual";
+      aiLimit = PRO_PLAN_LIMITS.dailyAi;
     } else if (status === "trialing" && trialEndsAt) {
       const diffMs = trialEndsAt.getTime() - now.getTime();
       daysRemaining = Math.max(0, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
       if (now > trialEndsAt) {
         isExpired = true;
         isTrial = false;
-        planName = "Prueba Vencida";
+        planName = "Plan Básico (Gratis)";
+        aiLimit = FREE_PLAN_LIMITS.dailyAi;
       } else {
         isTrial = true;
         isExpired = false;
-        planName = "Prueba Gratuita (30 días)";
+        planName = "Prueba Pro (30 días)";
+        aiLimit = 8;
       }
-      aiLimit = 10;
     } else {
       isExpired = true;
-      planName = "Membresía Inactiva";
+      planName = "Plan Básico (Gratis)";
+      aiLimit = FREE_PLAN_LIMITS.dailyAi;
     }
 
+    const isProAccess = isActive || isTrial;
     const aiRequestsToday = activeGroup.ai_requests_today || 0;
     const canManage = isGroupAdmin || isGroupLeader || isAdmin;
 
@@ -73,6 +92,7 @@ export function useSubscription() {
       isTrial,
       isActive,
       isExpired,
+      isProAccess,
       daysRemaining,
       plan,
       planName,

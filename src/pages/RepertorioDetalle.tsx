@@ -29,6 +29,8 @@ import type { SectionConfig } from '@/components/repertorios/ServiceStructureVie
 import { useAuth } from '@/hooks/useAuth';
 import { useUserRole } from '@/hooks/useUserRole';
 import { useGroup } from '@/hooks/useGroupContext';
+import { useSubscription } from '@/hooks/useSubscription';
+import { ProUpgradeDialog } from '@/components/subscription/ProUpgradeDialog';
 import { supabase } from '@/integrations/supabase/client';
 import type { Json } from '@/integrations/supabase/types';
 import { toast } from 'sonner';
@@ -62,6 +64,12 @@ const RepertorioDetalle = () => {
   const [sections, setSections] = useState<SectionConfig[]>([]);
   const [printMode, setPrintMode] = useState(false);
   const [songToRemove, setSongToRemove] = useState<string | null>(null);
+  const [upgradePrompt, setUpgradePrompt] = useState<{ open: boolean; title: string; desc: string }>({
+    open: false,
+    title: '',
+    desc: '',
+  });
+  const subscription = useSubscription();
 
   const [editForm, setEditForm] = useState({
     title: '',
@@ -303,6 +311,14 @@ const RepertorioDetalle = () => {
   };
 
   const handleStartLive = async () => {
+    if (!subscription.isProAccess) {
+      setUpgradePrompt({
+        open: true,
+        title: 'Sesión En Vivo Sincronizada',
+        desc: 'Dirige cultos en vivo con modo atril, scroll sincronizado y transposición en tiempo real para todo tu equipo.',
+      });
+      return;
+    }
     if (!setlist || !user) return;
     try {
       const session = await createLiveSession(setlist.id, user.id);
@@ -314,6 +330,14 @@ const RepertorioDetalle = () => {
   };
 
   const handleExportPDF = () => {
+    if (!subscription.isProAccess) {
+      setUpgradePrompt({
+        open: true,
+        title: 'Exportación PDF de Cancionero',
+        desc: 'Descarga e imprime tus repertorios listos para atril con Ministerio Pro.',
+      });
+      return;
+    }
     setPrintMode(true);
   };
 
@@ -379,20 +403,17 @@ const RepertorioDetalle = () => {
               <span className="text-sm font-semibold">Volver</span>
             </Button>
  
-            {/* Title & Stats Banner Card (Offline-safe gradient) */}
-            <Card className="p-6 md:p-8 bg-gradient-to-br from-secondary/5 via-card to-purple-500/5 border border-border rounded-3xl shadow-xl relative overflow-hidden mb-6">
-              <div className="absolute -top-20 -right-20 w-56 h-56 rounded-full bg-secondary/10 blur-3xl pointer-events-none" />
-
-              <div className="relative z-10 flex flex-col gap-6">
-                <div className="flex-1 min-w-0">
-                  {/* Status and count metadata */}
-                  <div className="flex items-center gap-3 mb-3 flex-wrap">
+            {/* Compact Header & Stats Strip */}
+            <Card className="surface-glass p-4 sm:p-5 rounded-2xl mb-5 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <div className="flex items-center gap-2 flex-wrap">
                     {isEditing ? (
                       <Select
                         value={editForm.status}
                         onValueChange={(value) => setEditForm(prev => ({ ...prev, status: value as any }))}
                       >
-                        <SelectTrigger className="w-auto h-8 text-xs font-semibold bg-muted border border-border rounded-lg text-foreground">
+                        <SelectTrigger className="w-auto h-7 text-xs font-semibold bg-muted border border-border rounded-lg text-foreground">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent className="bg-popover border border-border text-popover-foreground">
@@ -404,71 +425,48 @@ const RepertorioDetalle = () => {
                         </SelectContent>
                       </Select>
                     ) : (
-                      <Badge className={`border-none px-3 py-1 text-[10px] font-black uppercase tracking-wider rounded-lg bg-muted ${currentStatus.color}`}>
+                      <Badge className={`border-none px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-lg bg-muted ${currentStatus.color}`}>
                         {currentStatus.label}
                       </Badge>
                     )}
-                    <span className="text-xs text-muted-foreground font-bold uppercase tracking-wider">
-                      {songs.length} canciones
+                    <span className="text-[11px] text-secondary font-bold capitalize">
+                      {format(new Date(setlist.service_date), "eee d 'de' MMM, yyyy", { locale: es })}
                     </span>
                   </div>
                   
-                  {/* Title */}
                   {isEditing ? (
                     <Input
                       value={editForm.title}
                       onChange={(e) => setEditForm(prev => ({ ...prev, title: e.target.value }))}
-                      className="text-2xl md:text-3xl font-black bg-muted border border-border focus:border-secondary/40 h-auto py-3 rounded-xl text-foreground"
+                      className="text-xl sm:text-2xl font-extrabold bg-muted border border-border focus:border-secondary/40 h-auto py-2 rounded-xl text-foreground"
                     />
                   ) : (
-                    <h1 className="text-3xl md:text-4xl font-black tracking-tight text-foreground leading-tight">
+                    <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-foreground leading-snug">
                       {setlist.title}
                     </h1>
                   )}
-                  
-                  {/* Date & Sub-info */}
-                  <p className="mt-2 text-xs font-black text-secondary uppercase tracking-widest leading-none">
-                    {format(new Date(setlist.service_date), "eeee d 'de' MMMM, yyyy", { locale: es })}
-                  </p>
                 </div>
 
-                {/* Grid of 4 transparent stat cards matching Screen 1 */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div className="p-4 bg-muted border border-border rounded-2xl flex flex-col justify-center text-center">
-                    <Music className="w-4.5 h-4.5 text-secondary mx-auto mb-1.5" />
-                    <span className="text-lg font-black text-foreground">{songs.length}</span>
-                    <span className="text-[9px] uppercase font-black text-muted-foreground/60 tracking-wider mt-1">Canciones</span>
-                  </div>
-                  <div className="p-4 bg-muted border border-border rounded-2xl flex flex-col justify-center text-center">
-                    <Users className="w-4.5 h-4.5 text-secondary mx-auto mb-1.5" />
-                    <span className="text-lg font-black text-foreground">{participants.length}</span>
-                    <span className="text-[9px] uppercase font-black text-muted-foreground/60 tracking-wider mt-1">Integrantes</span>
-                  </div>
-                  <div className="p-4 bg-muted border border-border rounded-2xl flex flex-col justify-center text-center">
-                    <Clock className="w-4.5 h-4.5 text-secondary mx-auto mb-1.5" />
-                    <span className="text-lg font-black text-foreground">{Math.floor(songs.length * 4.5)} min</span>
-                    <span className="text-[9px] uppercase font-black text-muted-foreground/60 tracking-wider mt-1">Duración</span>
-                  </div>
-                </div>
-
-                {/* Primary action buttons matching Screen 1 layout */}
-                <div className="flex gap-2 flex-wrap pt-2 border-t border-border mt-2">
+                {/* Compact Actions */}
+                <div className="flex items-center gap-2 flex-wrap shrink-0">
                   {isEditing ? (
                     <>
                       <Button 
                         variant="ghost" 
+                        size="sm"
                         onClick={() => setIsEditing(false)} 
-                        className="h-11 px-5 rounded-xl text-xs font-bold uppercase tracking-wider hover:bg-muted text-muted-foreground"
+                        className="h-9 px-3 rounded-xl text-xs font-bold hover:bg-muted text-muted-foreground"
                       >
-                        <X className="h-4 w-4 mr-2" />
+                        <X className="h-3.5 w-3.5 mr-1.5" />
                         Cancelar
                       </Button>
                       <Button 
+                        size="sm"
                         onClick={handleSave} 
                         disabled={saveMutation.isPending} 
-                        className="h-11 px-6 rounded-xl bg-gradient-to-r from-secondary to-amber-500 text-primary-foreground hover:opacity-90 font-black text-xs uppercase tracking-wider active:scale-[0.97] transition-all shadow-lg shadow-secondary/10"
+                        className="h-9 px-4 rounded-xl bg-secondary text-primary-foreground hover:opacity-90 font-bold text-xs"
                       >
-                        <Save className="h-4 w-4 mr-2" />
+                        <Save className="h-3.5 w-3.5 mr-1.5" />
                         {saveMutation.isPending ? 'Guardando...' : 'Guardar'}
                       </Button>
                     </>
@@ -476,36 +474,53 @@ const RepertorioDetalle = () => {
                     <>
                       {isAuthorized && setlist.status !== 'completed' && (
                         <Button 
+                          size="sm"
                           onClick={handleStartLive}
                           disabled={songs.length === 0}
-                          className="h-11 px-6 rounded-xl bg-gradient-to-r from-secondary to-amber-500 text-primary-foreground font-black text-xs uppercase tracking-wider shadow-lg active:scale-[0.97] transition-all hover:opacity-90 shadow-secondary/25 shadow-gold"
+                          className="h-9 px-4 rounded-xl bg-secondary text-primary-foreground font-bold text-xs hover:opacity-90"
                         >
-                          <Play className="h-4 w-4 mr-2" />
-                          Abrir en vivo
+                          <Play className="h-3.5 w-3.5 mr-1.5 fill-current" />
+                          En vivo
                         </Button>
                       )}
-                      
                       {isAuthorized && setlist.status !== 'completed' && (
                         <Button 
                           variant="ghost" 
+                          size="icon"
                           onClick={() => setIsEditing(true)} 
-                          className="h-11 px-5 rounded-xl bg-muted hover:bg-muted/80 text-xs font-bold uppercase tracking-wider active:scale-[0.97] transition-all text-foreground border border-border"
+                          className="h-9 w-9 rounded-xl bg-muted/60 hover:bg-muted text-foreground border border-border/70"
+                          title="Editar información"
                         >
-                          <Edit3 className="h-4 w-4 mr-2 text-muted-foreground" />
-                          Editar información
+                          <Edit3 className="h-3.5 w-3.5 text-muted-foreground" />
                         </Button>
                       )}
-                      
                       <Button 
                         variant="ghost" 
+                        size="sm"
                         onClick={handleExportPDF} 
-                        className={`h-11 px-5 rounded-xl bg-muted hover:bg-muted/80 text-xs font-bold uppercase tracking-wider active:scale-[0.97] transition-all text-foreground border border-border ${setlist.status === 'completed' ? 'w-full justify-center' : 'ml-auto'}`}
+                        className="h-9 px-3 rounded-xl bg-muted/60 hover:bg-muted text-xs font-bold text-foreground border border-border/70"
                       >
-                        <FileDown className="h-4 w-4 mr-2 text-muted-foreground" />
+                        <FileDown className="h-3.5 w-3.5 mr-1.5 text-muted-foreground" />
                         PDF
                       </Button>
                     </>
                   )}
+                </div>
+              </div>
+
+              {/* Compact 3-Column Mini Stats Strip */}
+              <div className="grid grid-cols-3 gap-2 pt-3 border-t border-border/60 text-center">
+                <div className="py-2 px-1 rounded-xl bg-muted/50 border border-border/50">
+                  <span className="text-sm font-extrabold text-foreground block leading-none">{songs.length}</span>
+                  <span className="text-[10px] font-semibold text-muted-foreground mt-1 block">Canciones</span>
+                </div>
+                <div className="py-2 px-1 rounded-xl bg-muted/50 border border-border/50">
+                  <span className="text-sm font-extrabold text-foreground block leading-none">{participants.length}</span>
+                  <span className="text-[10px] font-semibold text-muted-foreground mt-1 block">Integrantes</span>
+                </div>
+                <div className="py-2 px-1 rounded-xl bg-muted/50 border border-border/50">
+                  <span className="text-sm font-extrabold text-foreground block leading-none">{Math.floor(songs.length * 4.5)}m</span>
+                  <span className="text-[10px] font-semibold text-muted-foreground mt-1 block">Duración</span>
                 </div>
               </div>
             </Card>
@@ -716,6 +731,13 @@ const RepertorioDetalle = () => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <ProUpgradeDialog
+        open={upgradePrompt.open}
+        onOpenChange={(open) => setUpgradePrompt((prev) => ({ ...prev, open }))}
+        featureTitle={upgradePrompt.title}
+        featureDescription={upgradePrompt.desc}
+      />
     </>
   );
 };
