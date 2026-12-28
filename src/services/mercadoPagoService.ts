@@ -146,7 +146,17 @@ export async function createMercadoPagoPreference({
   });
 
   if (error) {
-    throw new Error(error.message || "No se pudo generar el enlace de pago con Mercado Pago.");
+    let detail = error.message;
+    try {
+      const ctx = (error as any).context;
+      if (ctx && typeof ctx.json === "function") {
+        const body = await ctx.json();
+        if (body?.error) detail = body.error;
+      }
+    } catch {
+      // ignore parse failure
+    }
+    throw new Error(detail || "No se pudo generar el enlace de pago con Mercado Pago.");
   }
 
   if (!data?.init_point) {

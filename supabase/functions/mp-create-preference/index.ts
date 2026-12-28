@@ -100,7 +100,7 @@ serve(async (req) => {
     const backUrl = `${safeOrigin}/membresia`;
     const notificationUrl = `${supabaseUrl}/functions/v1/mp-webhook`;
 
-    const preferenceData = {
+    const preferenceData: Record<string, unknown> = {
       items: [
         {
           id: `plan-${planId}`,
@@ -120,7 +120,7 @@ serve(async (req) => {
         failure: `${backUrl}?status=failure&group_id=${groupId}`,
         pending: `${backUrl}?status=pending&group_id=${groupId}`,
       },
-      auto_return: "approved",
+      ...(backUrl.startsWith("https://") ? { auto_return: "approved" } : {}),
       notification_url: notificationUrl,
       external_reference: `${groupId}:${planId}:${user.id}`,
       statement_descriptor: "PRIVILEGIADOS",
