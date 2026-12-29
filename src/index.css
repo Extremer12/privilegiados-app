@@ -435,7 +435,8 @@ All colors MUST be HSL.
   }
 
   /* Fullscreen Mode Utilities */
-  body.fullscreen-mode header {
+  body.fullscreen-mode header,
+  body.fullscreen-mode nav {
     display: none !important;
   }
 
