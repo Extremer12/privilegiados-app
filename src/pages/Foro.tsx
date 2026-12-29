@@ -192,11 +192,11 @@ const Foro = () => {
 
   return (
     <>
-      <main className="flex-1 pt-20 pb-24 md:pb-4 px-3 sm:px-4 flex flex-col w-full">
-        <div className="max-w-4xl mx-auto w-full flex flex-col h-[calc(100dvh-176px)] md:h-[calc(100dvh-100px)]">
+      <main className="h-[100dvh] overflow-hidden pt-20 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-4 px-3 sm:px-4 flex flex-col w-full">
+        <div className="max-w-4xl mx-auto w-full flex-1 min-h-0 flex flex-col">
           {/* Unified Chat Surface */}
-          <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="flex-1 flex flex-col overflow-hidden">
-            <Card className="flex-1 flex flex-col surface-glass rounded-2xl overflow-hidden">
+          <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="flex-1 min-h-0 flex flex-col overflow-hidden">
+            <Card className="flex-1 min-h-0 flex flex-col surface-glass rounded-2xl overflow-hidden">
               {/* Integrated Chat Header */}
               <div className="px-4 py-3 border-b border-border/70 bg-card/60 flex items-center justify-between gap-3 shrink-0">
                 <div className="flex items-center gap-3 min-w-0">
