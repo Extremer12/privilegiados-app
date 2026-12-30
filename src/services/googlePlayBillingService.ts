@@ -99,7 +99,18 @@ export async function purchasePlaySubscription({
   };
 
   const request = new window.PaymentRequest(paymentMethods, paymentDetails);
-  const paymentResponse = await request.show();
+  let paymentResponse: PaymentResponse;
+  try {
+    paymentResponse = await request.show();
+  } catch (err: any) {
+    const msg = String(err?.message || "");
+    if (msg.includes("only supported in Trusted Web Activity") || msg.includes("not supported")) {
+      throw new Error(
+        "Google Play Billing requiere que la app esté instalada desde Google Play Store y verificada en modo nativo (sin barra de navegador arriba). Asegúrate de tener Google Chrome como navegador y reinstala la app desde Play Store.",
+      );
+    }
+    throw err;
+  }
 
   const details = paymentResponse.details as { purchaseToken?: string } | undefined;
   const purchaseToken = details?.purchaseToken;
