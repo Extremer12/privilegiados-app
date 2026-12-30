@@ -347,35 +347,29 @@ export default function Membresia() {
               {/* Action CTA */}
               <div className="pt-3 border-t border-border/60">
                 {isPlayApp ? (
-                  playBillingAvailable ? (
-                    <Button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handlePlayCheckout(plan);
-                      }}
-                      disabled={processingPlan === plan.id || !subscription.canManage}
-                      className={`w-full h-10 rounded-xl font-bold text-xs gap-1.5 ${
-                        plan.popular
-                          ? "bg-secondary text-primary-foreground hover:opacity-90"
-                          : "bg-muted hover:bg-muted/80 text-foreground border border-border/70"
-                      }`}
-                    >
-                      {processingPlan === plan.id ? (
-                        <>
-                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                          Procesando...
-                        </>
-                      ) : isCurrentActive ? (
-                        "Plan Activo"
-                      ) : (
-                        "Suscribirse con Google Play"
-                      )}
-                    </Button>
-                  ) : (
-                    <div className="h-10 rounded-xl bg-muted/60 border border-border/70 flex items-center justify-center text-[11px] font-semibold text-muted-foreground px-3">
-                      Disponible vía Google Play
-                    </div>
-                  )
+                  <Button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handlePlayCheckout(plan);
+                    }}
+                    disabled={processingPlan === plan.id || !subscription.canManage}
+                    className={`w-full h-10 rounded-xl font-bold text-xs gap-1.5 ${
+                      plan.popular
+                        ? "bg-secondary text-primary-foreground hover:opacity-90"
+                        : "bg-muted hover:bg-muted/80 text-foreground border border-border/70"
+                    }`}
+                  >
+                    {processingPlan === plan.id ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        Procesando...
+                      </>
+                    ) : isCurrentActive ? (
+                      "Plan Activo"
+                    ) : (
+                      "Suscribirse con Google Play"
+                    )}
+                  </Button>
                 ) : (
                   <Button
                     onClick={(e) => {
