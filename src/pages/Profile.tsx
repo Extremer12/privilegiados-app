@@ -80,12 +80,12 @@ const Profile = () => {
 
   const uploadMutation = useMutation({
     mutationFn: async (file: File) => {
-      const fileExt = file.name.split(".").pop();
-      const filePath = `${user!.id}/${Math.random()}.${fileExt}`;
+      const fileExt = file.name.split(".").pop() || "jpg";
+      const filePath = `${user!.id}/avatar.${fileExt}`;
 
       const { error: uploadError } = await supabase.storage
         .from("avatars")
-        .upload(filePath, file);
+        .upload(filePath, file, { upsert: true });
 
       if (uploadError) throw uploadError;
 
@@ -93,12 +93,22 @@ const Profile = () => {
         data: { publicUrl },
       } = supabase.storage.from("avatars").getPublicUrl(filePath);
 
-      return publicUrl;
+      const bustedUrl = `${publicUrl}?t=${Date.now()}`;
+      const { error: updateError } = await supabase
+        .from("profiles")
+        .update({ avatar_url: bustedUrl })
+        .eq("id", user!.id);
+
+      if (updateError) throw updateError;
+      return bustedUrl;
     },
     onSuccess: (publicUrl) => {
       setAvatarUrl(publicUrl);
-      toast.success("Foto subida exitosamente");
+      toast.success("Foto actualizada");
       queryClient.invalidateQueries({ queryKey: ["profile", user?.id] });
+      queryClient.invalidateQueries({ queryKey: ["profiles"] });
+      queryClient.invalidateQueries({ queryKey: ["profilesList"] });
+      queryClient.invalidateQueries({ queryKey: ["groupMembersList"] });
     },
     onError: (error: any) => {
       toast.error("Error al subir la foto: " + error.message);

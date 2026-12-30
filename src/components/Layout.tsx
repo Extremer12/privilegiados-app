@@ -17,13 +17,7 @@ export const Layout = () => {
   const isLivePage = location.pathname.startsWith("/en-vivo");
 
   return (
-    <div className="min-h-screen flex flex-col worship-gradient custom-scrollbar overflow-x-hidden relative">
-      {/* Subtle ambient background glows */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden z-0">
-        <div className="absolute -top-28 -left-28 w-80 h-80 rounded-full bg-secondary/10 blur-[110px]" />
-        <div className="absolute top-1/4 -right-28 w-80 h-80 rounded-full bg-indigo-500/10 blur-[110px]" />
-      </div>
-
+    <div className="min-h-screen flex flex-col bg-background text-foreground custom-scrollbar overflow-x-hidden relative">
       <GlobalOfflineBanner />
       <LiveSessionInviteModal />
       {/* Main Content Rendered Here with local Suspense & subtle page transition */}

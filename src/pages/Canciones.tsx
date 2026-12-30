@@ -90,49 +90,49 @@ const Canciones = () => {
 
   const categoryStyles = useMemo<Record<string, { badge: string, iconColor: string, gradient: string, glow: string, textHover: string, dot: string, borderFocus: string }>>(() => ({
     alabanza: {
-      badge: "bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/30",
-      iconColor: "text-blue-500",
-      gradient: "from-blue-500/20 via-blue-500/10 to-transparent",
-      glow: "hover:shadow-[0_8px_30px_rgba(59,130,246,0.12)]",
-      textHover: "group-hover:text-blue-500 dark:group-hover:text-blue-400",
-      dot: "bg-blue-500",
-      borderFocus: "group-hover:border-blue-500/40"
+      badge: "bg-secondary/12 text-secondary border-secondary/25",
+      iconColor: "text-secondary",
+      gradient: "bg-secondary/10",
+      glow: "",
+      textHover: "group-hover:text-secondary",
+      dot: "bg-secondary",
+      borderFocus: "group-hover:border-secondary/40"
     },
     adoracion: {
-      badge: "bg-purple-500/15 text-purple-600 dark:text-purple-400 border-purple-500/30",
-      iconColor: "text-purple-500",
-      gradient: "from-purple-500/20 via-purple-500/10 to-transparent",
-      glow: "hover:shadow-[0_8px_30px_rgba(168,85,247,0.12)]",
-      textHover: "group-hover:text-purple-500 dark:group-hover:text-purple-400",
-      dot: "bg-purple-500",
-      borderFocus: "group-hover:border-purple-500/40"
+      badge: "bg-muted text-foreground/80 border-border",
+      iconColor: "text-foreground/75",
+      gradient: "bg-muted",
+      glow: "",
+      textHover: "group-hover:text-secondary",
+      dot: "bg-foreground/60",
+      borderFocus: "group-hover:border-secondary/40"
     },
     especial: {
-      badge: "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30",
-      iconColor: "text-amber-500",
-      gradient: "from-amber-500/20 via-amber-500/10 to-transparent",
-      glow: "hover:shadow-[0_8px_30px_rgba(245,158,11,0.12)]",
-      textHover: "group-hover:text-amber-500 dark:group-hover:text-amber-400",
-      dot: "bg-amber-500",
-      borderFocus: "group-hover:border-amber-500/40"
+      badge: "bg-muted text-foreground/80 border-border",
+      iconColor: "text-foreground/75",
+      gradient: "bg-muted",
+      glow: "",
+      textHover: "group-hover:text-secondary",
+      dot: "bg-foreground/60",
+      borderFocus: "group-hover:border-secondary/40"
     },
     otro: {
       badge: "bg-muted text-muted-foreground border-border",
       iconColor: "text-muted-foreground",
-      gradient: "from-muted via-muted/60 to-transparent",
-      glow: "hover:shadow-[0_8px_30px_rgba(156,163,175,0.12)]",
+      gradient: "bg-muted",
+      glow: "",
       textHover: "group-hover:text-foreground",
       dot: "bg-muted-foreground",
       borderFocus: "group-hover:border-border"
     },
     enganchado: {
-      badge: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30",
-      iconColor: "text-emerald-500",
-      gradient: "from-emerald-500/20 via-emerald-500/10 to-transparent",
-      glow: "hover:shadow-[0_8px_30px_rgba(16,185,129,0.12)]",
-      textHover: "group-hover:text-emerald-500 dark:group-hover:text-emerald-400",
-      dot: "bg-emerald-500",
-      borderFocus: "group-hover:border-emerald-500/40"
+      badge: "bg-secondary/12 text-secondary border-secondary/25",
+      iconColor: "text-secondary",
+      gradient: "bg-secondary/10",
+      glow: "",
+      textHover: "group-hover:text-secondary",
+      dot: "bg-secondary",
+      borderFocus: "group-hover:border-secondary/40"
     },
   }), []);
 

@@ -65,21 +65,17 @@ const Index = () => {
   const { data: pendingFeedback = [], isLoading: loadingFeedback } = useQuery({
     queryKey: ['pending_feedback', user?.id, groupId],
     queryFn: async () => {
-      if (!user) return [];
+      if (!user || !groupId) return [];
 
-      // 1. Get completed setlists from the last 24 hours (filter by group if available)
+      // 1. Get completed setlists from the last 24 hours for the active group
       const twentyFourHoursAgo = subHours(new Date(), 24).toISOString();
-      let query = supabase
+      const { data: setlists, error: setlistsError } = await supabase
         .from('setlists')
         .select('id, title, service_date')
         .eq('status', 'completed')
-        .gte('service_date', twentyFourHoursAgo);
-
-      if (groupId) {
-        query = query.eq('group_id', groupId);
-      }
-
-      const { data: setlists, error: setlistsError } = await query.order('service_date', { ascending: false });
+        .eq('group_id', groupId)
+        .gte('service_date', twentyFourHoursAgo)
+        .order('service_date', { ascending: false });
 
       if (setlistsError || !setlists || setlists.length === 0) return [];
 
@@ -429,7 +425,7 @@ const Index = () => {
                         setSelectedService({ id: pendingFeedback[0].id, title: pendingFeedback[0].title });
                         setFeedbackOpen(true);
                       }}
-                      className="h-11 px-6 rounded-xl bg-gradient-to-r from-secondary to-amber-500 text-primary-foreground font-bold uppercase tracking-wider hover:opacity-90 shadow-lg shadow-secondary/20 active:scale-95 transition-all w-full sm:w-auto text-xs"
+                      className="h-11 px-6 rounded-xl bg-secondary text-secondary-foreground font-bold uppercase tracking-wider hover:opacity-90 active:scale-95 transition-all w-full sm:w-auto text-xs"
                     >
                       Valorar Ahora
                     </Button>

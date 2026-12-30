@@ -71,13 +71,13 @@ export const Navigation = () => {
 
   // Secondary options tucked inside "Más" bottom sheet
   const moreOptions = [
-    { name: "Membresía", path: "/membresia", icon: Crown, iconColor: "text-amber-500", iconBg: "bg-amber-500/15" },
-    { name: "Eventos", path: "/eventos", icon: CalendarDays, iconColor: "text-emerald-500", iconBg: "bg-emerald-500/15" },
-    { name: "Miembros", path: "/miembros", icon: Users, iconColor: "text-sky-500", iconBg: "bg-sky-500/15" },
-    { name: "Estadísticas", path: "/estadisticas", icon: BarChart3, iconColor: "text-indigo-500", iconBg: "bg-indigo-500/15" },
-    { name: "Mis Grupos", path: "/grupos", icon: Music, iconColor: "text-rose-500", iconBg: "bg-rose-500/15" },
-    ...(isGroupAdmin && activeGroup ? [{ name: "Config Grupo", path: `/grupos/${activeGroup.id}/config`, icon: Users, iconColor: "text-violet-500", iconBg: "bg-violet-500/15" }] : []),
-    { name: "Mi Perfil", path: "/perfil", icon: User, iconColor: "text-secondary", iconBg: "bg-secondary/15" },
+    { name: "Membresía", path: "/membresia", icon: Crown, iconColor: "text-foreground/80", iconBg: "bg-muted" },
+    { name: "Eventos", path: "/eventos", icon: CalendarDays, iconColor: "text-foreground/80", iconBg: "bg-muted" },
+    { name: "Miembros", path: "/miembros", icon: Users, iconColor: "text-foreground/80", iconBg: "bg-muted" },
+    { name: "Estadísticas", path: "/estadisticas", icon: BarChart3, iconColor: "text-foreground/80", iconBg: "bg-muted" },
+    { name: "Mis Grupos", path: "/grupos", icon: Music, iconColor: "text-foreground/80", iconBg: "bg-muted" },
+    ...(isGroupAdmin && activeGroup ? [{ name: "Config Grupo", path: `/grupos/${activeGroup.id}/config`, icon: Users, iconColor: "text-foreground/80", iconBg: "bg-muted" }] : []),
+    { name: "Mi Perfil", path: "/perfil", icon: User, iconColor: "text-foreground/80", iconBg: "bg-muted" },
   ];
 
   const isActive = (path: string) => {

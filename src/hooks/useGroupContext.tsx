@@ -81,8 +81,9 @@ export const GroupProvider = ({ children }: { children: ReactNode }) => {
     (groupId: string) => {
       setActiveGroupId(groupId);
       localStorage.setItem(STORAGE_KEY, groupId);
-      // Invalidate all group-specific queries so data reloads
-      queryClient.invalidateQueries();
+      queryClient.invalidateQueries({
+        predicate: (q) => q.queryKey[0] !== "userGroups" && q.queryKey[0] !== "profile",
+      });
     },
     [queryClient],
   );

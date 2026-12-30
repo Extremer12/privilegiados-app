@@ -47,8 +47,8 @@ export default defineConfig(() => ({
         display: "standalone",
         display_override: ["standalone", "minimal-ui"],
         orientation: "any",
-        background_color: "#0a0e17",
-        theme_color: "#0a0e17",
+        background_color: "#121316",
+        theme_color: "#121316",
         lang: "es",
         dir: "ltr",
         categories: ["music", "productivity", "lifestyle"],
@@ -127,9 +127,10 @@ export default defineConfig(() => ({
           },
           {
             urlPattern: /^https:\/\/.*\.supabase\.co\/rest\/v1\/songs.*/i,
-            handler: "StaleWhileRevalidate",
+            handler: "NetworkFirst",
             options: {
               cacheName: "songs-api-cache",
+              networkTimeoutSeconds: 3,
               expiration: {
                 maxEntries: 100,
                 maxAgeSeconds: 60 * 60 * 24 * 7,

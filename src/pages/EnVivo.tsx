@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { WifiOff } from "lucide-react";
-import confetti from "canvas-confetti";
 
 // UI Components
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -112,13 +111,15 @@ const EnVivo = () => {
     if (!success) {
       setIsEnding(false);
     } else {
-      confetti({
-        particleCount: 150,
-        spread: 80,
-        origin: { y: 0.6 },
-        colors: ['#FFD700', '#F59E0B', '#3B82F6', '#10B981'],
-        zIndex: 9999
-      });
+      import("canvas-confetti").then(({ default: confetti }) => {
+        confetti({
+          particleCount: 120,
+          spread: 75,
+          origin: { y: 0.6 },
+          colors: ['#5B8DEF', '#3B6FD8', '#E5E7EB'],
+          zIndex: 9999
+        });
+      }).catch(() => {});
     }
   };
 

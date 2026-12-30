@@ -8,66 +8,60 @@ All colors MUST be HSL.
 
 @layer base {
   :root {
-    --background: 38 30% 95.5%;
-    --foreground: 224 45% 12%;
+    --background: 210 14% 97%;
+    --foreground: 223 17% 8%;
 
-    --card: 40 35% 98.5%;
-    --card-foreground: 224 45% 12%;
+    --card: 0 0% 100%;
+    --card-foreground: 223 17% 8%;
 
-    --popover: 40 35% 98.5%;
-    --popover-foreground: 224 45% 12%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 223 17% 8%;
 
-    --primary: 224 42% 16%;
-    --primary-foreground: 40 35% 98%;
+    --primary: 223 17% 8%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 39 82% 50%;
-    --secondary-foreground: 224 45% 12%;
+    --secondary: 220 67% 54%;
+    --secondary-foreground: 0 0% 100%;
 
-    --muted: 36 22% 91%;
-    --muted-foreground: 222 18% 42%;
+    --muted: 220 10% 93%;
+    --muted-foreground: 218 9% 41%;
 
-    --accent: 39 82% 50%;
-    --accent-foreground: 224 45% 12%;
+    --accent: 220 67% 54%;
+    --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 78% 55%;
-    --destructive-foreground: 40 35% 98%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 35 18% 85%;
-    --input: 35 18% 85%;
-    --ring: 39 82% 50%;
+    --border: 216 11% 90%;
+    --input: 216 11% 90%;
+    --ring: 220 67% 54%;
 
-    --radius: 1rem;
+    --radius: 0.875rem;
 
-    /* Custom worship theme colors */
-    --deep-blue: 224 42% 16%;
-    --gold: 39 82% 50%;
-    --light-text: 224 45% 12%;
-    --secondary-text: 222 18% 42%;
-    --card-bg: 40 35% 98.5%;
-    --dark-bg: 36 22% 91%;
+    /* Sober neutral & slate-blue tokens */
+    --deep-blue: 223 17% 8%;
+    --gold: 220 67% 54%;
+    --light-text: 223 17% 8%;
+    --secondary-text: 218 9% 41%;
+    --card-bg: 0 0% 100%;
+    --dark-bg: 220 10% 93%;
 
-    /* Semantic accent colors */
-    --accent-indigo: 235 72% 58%;
-    --accent-emerald: 158 64% 40%;
-    --accent-sky: 199 84% 46%;
-    --accent-rose: 346 76% 56%;
+    /* Solid flat surfaces (no gradients, no neon) */
+    --gradient-hero: hsl(var(--background));
+    --gradient-gold: hsl(var(--secondary));
+    --gradient-card: hsl(var(--card));
+    --gradient-action: hsl(var(--card));
+    --gradient-action-hover: hsl(var(--muted));
+    --gradient-stats: hsl(var(--card));
+    --border-card: hsl(var(--border));
 
-    /* Gradients */
-    --gradient-hero: radial-gradient(circle at 12% 8%, rgba(217, 160, 50, 0.12) 0%, transparent 42%), radial-gradient(circle at 88% 18%, rgba(99, 102, 241, 0.08) 0%, transparent 40%), linear-gradient(160deg, hsl(38 30% 95.5%) 0%, hsl(36 25% 92.5%) 100%);
-    --gradient-gold: linear-gradient(135deg, #d99b26 0%, #f59e0b 100%);
-    --gradient-card: linear-gradient(145deg, rgba(255, 253, 249, 0.94) 0%, rgba(247, 243, 236, 0.96) 100%);
-    --gradient-action: linear-gradient(160deg, rgba(255, 253, 249, 0.95) 0%, rgba(247, 243, 236, 0.96) 100%);
-    --gradient-action-hover: linear-gradient(160deg, rgba(255, 255, 255, 1) 0%, rgba(250, 245, 235, 1) 100%);
-    --gradient-stats: linear-gradient(145deg, rgba(255, 253, 249, 0.92) 0%, rgba(246, 241, 233, 0.95) 100%);
-    --border-card: rgba(120, 100, 70, 0.14);
-
-    /* Shadows */
-    --shadow-gold: 0 12px 32px -12px rgba(217, 155, 38, 0.22);
-    --shadow-card: 0 6px 24px -6px rgba(30, 35, 50, 0.06);
-    --shadow-glow: 0 0 28px rgba(217, 155, 38, 0.08);
+    /* Subtle editorial shadows */
+    --shadow-gold: 0 4px 16px -4px rgba(17, 19, 24, 0.08);
+    --shadow-card: 0 1px 3px 0 rgba(17, 19, 24, 0.05), 0 1px 2px -1px rgba(17, 19, 24, 0.03);
+    --shadow-glow: none;
 
     /* Transitions */
-    --transition-smooth: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    --transition-smooth: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   /* Mobile-first touch optimizations */
@@ -79,60 +73,54 @@ All colors MUST be HSL.
   }
 
   .dark {
-    --background: 224 38% 9%;
-    --foreground: 214 32% 96%;
+    --background: 225 10% 8%;
+    --foreground: 220 14% 96%;
 
-    --card: 224 34% 12.5%;
-    --card-foreground: 214 32% 96%;
+    --card: 220 10% 11.5%;
+    --card-foreground: 220 14% 96%;
 
-    --popover: 224 36% 12%;
-    --popover-foreground: 214 32% 96%;
+    --popover: 220 10% 11.5%;
+    --popover-foreground: 220 14% 96%;
 
-    --primary: 214 32% 96%;
-    --primary-foreground: 224 38% 9%;
+    --primary: 220 14% 96%;
+    --primary-foreground: 225 10% 8%;
 
-    --secondary: 41 85% 56%;
-    --secondary-foreground: 224 38% 9%;
+    --secondary: 220 82% 65%;
+    --secondary-foreground: 0 0% 100%;
 
-    --muted: 223 28% 16.5%;
-    --muted-foreground: 218 18% 66%;
+    --muted: 220 11% 15%;
+    --muted-foreground: 220 9% 65%;
 
-    --accent: 41 85% 56%;
-    --accent-foreground: 224 38% 9%;
+    --accent: 220 82% 65%;
+    --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 76% 58%;
-    --destructive-foreground: 214 32% 96%;
+    --destructive: 0 68% 58%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 223 24% 20%;
-    --input: 223 24% 20%;
-    --ring: 41 85% 56%;
+    --border: 220 10% 17%;
+    --input: 220 10% 17%;
+    --ring: 220 82% 65%;
 
-    /* Custom worship theme colors for dark mode */
-    --deep-blue: 224 38% 9%;
-    --gold: 41 85% 56%;
-    --light-text: 214 32% 96%;
-    --secondary-text: 218 18% 70%;
-    --card-bg: 224 34% 12.5%;
-    --dark-bg: 224 40% 7%;
+    /* Sober neutral & slate-blue tokens for dark mode */
+    --deep-blue: 225 10% 8%;
+    --gold: 220 82% 65%;
+    --light-text: 220 14% 96%;
+    --secondary-text: 220 9% 65%;
+    --card-bg: 220 10% 11.5%;
+    --dark-bg: 225 10% 6%;
 
-    /* Semantic accent colors */
-    --accent-indigo: 235 82% 68%;
-    --accent-emerald: 158 64% 48%;
-    --accent-sky: 199 88% 58%;
-    --accent-rose: 346 78% 64%;
+    /* Solid flat surfaces */
+    --gradient-hero: hsl(var(--background));
+    --gradient-card: hsl(var(--card));
+    --gradient-action: hsl(var(--card));
+    --gradient-action-hover: hsl(var(--muted));
+    --gradient-stats: hsl(var(--card));
+    --border-card: hsl(var(--border));
 
-    /* Gradients */
-    --gradient-hero: radial-gradient(circle at 15% 10%, rgba(217, 160, 50, 0.08) 0%, transparent 45%), radial-gradient(circle at 85% 18%, rgba(99, 102, 241, 0.08) 0%, transparent 42%), linear-gradient(160deg, hsl(224 38% 9%) 0%, hsl(225 36% 11.5%) 100%);
-    --gradient-card: linear-gradient(145deg, rgba(24, 33, 56, 0.78) 0%, rgba(18, 25, 44, 0.88) 100%);
-    --gradient-action: linear-gradient(160deg, rgba(25, 34, 58, 0.78) 0%, rgba(18, 25, 44, 0.88) 100%);
-    --gradient-action-hover: linear-gradient(160deg, rgba(31, 42, 70, 0.9) 0%, rgba(22, 31, 54, 0.95) 100%);
-    --gradient-stats: linear-gradient(145deg, rgba(25, 34, 58, 0.75) 0%, rgba(18, 25, 44, 0.85) 100%);
-    --border-card: rgba(148, 163, 184, 0.14);
-
-    /* Shadows */
-    --shadow-gold: 0 12px 36px -12px rgba(217, 160, 50, 0.22);
-    --shadow-card: 0 8px 28px -4px rgba(2, 6, 23, 0.35);
-    --shadow-glow: 0 0 28px rgba(217, 160, 50, 0.12);
+    /* Subtle dark shadows */
+    --shadow-gold: 0 8px 20px -6px rgba(0, 0, 0, 0.45);
+    --shadow-card: 0 1px 3px 0 rgba(0, 0, 0, 0.35);
+    --shadow-glow: none;
   }
 }
 
@@ -183,34 +171,27 @@ All colors MUST be HSL.
   }
 
   .card-gradient {
-    background: var(--gradient-card);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border: 1px solid var(--border-card);
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
     box-shadow: var(--shadow-card);
   }
 
   .surface-glass {
-    background: hsl(var(--card) / 0.82);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border: 1px solid hsl(var(--border) / 0.75);
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
     box-shadow: var(--shadow-card);
   }
 
   .card-interactive {
-    background: var(--gradient-card);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border: 1px solid var(--border-card);
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
     box-shadow: var(--shadow-card);
     transition: var(--transition-smooth);
   }
 
   .card-interactive:hover {
-    transform: translateY(-2px);
-    border-color: rgba(217, 160, 50, 0.35);
-    box-shadow: var(--shadow-gold);
+    border-color: hsl(var(--secondary) / 0.45);
+    background: hsl(var(--card));
   }
 
   .text-shadow-gold {

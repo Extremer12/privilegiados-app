@@ -93,6 +93,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     await supabase.auth.signOut();
     localStorage.removeItem('active_group_id');
     queryClient.clear();
+    if (typeof window !== 'undefined' && 'caches' in window) {
+      await Promise.all([
+        window.caches.delete('songs-api-cache'),
+        window.caches.delete('supabase-data-cache'),
+      ]).catch(() => {});
+    }
     navigate('/auth');
   };
 

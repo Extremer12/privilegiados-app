@@ -15,6 +15,8 @@ interface PushPayload {
   url?: string;
   data?: Record<string, unknown>;
   targetUserIds?: string[];
+  groupId?: string;
+  senderId?: string;
 }
 
 serve(async (req) => {
@@ -120,6 +122,38 @@ serve(async (req) => {
           }
         }
       }
+    }
+
+    // Enforce strict group isolation when groupId is provided (including service_role triggers)
+    if (payload.groupId) {
+      const { data: groupMembers } = await supabase
+        .from('group_members')
+        .select('user_id')
+        .eq('group_id', payload.groupId)
+        .eq('status', 'approved');
+
+      const allowedIds = new Set(
+        (groupMembers || [])
+          .map((m) => m.user_id)
+          .filter((id) => !payload.senderId || id !== payload.senderId)
+      );
+
+      if (payload.targetUserIds && payload.targetUserIds.length > 0) {
+        payload.targetUserIds = payload.targetUserIds.filter((id) => allowedIds.has(id));
+      } else {
+        payload.targetUserIds = Array.from(allowedIds);
+      }
+
+      if (payload.targetUserIds.length === 0) {
+        return new Response(JSON.stringify({ success: true, sent: 0 }), {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        });
+      }
+    } else if (isServiceRole && (!Array.isArray(payload.targetUserIds) || payload.targetUserIds.length === 0)) {
+      // Never broadcast globally when neither groupId nor targetUserIds is specified
+      return new Response(JSON.stringify({ success: true, sent: 0 }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      });
     }
 
     webpush.setVapidDetails(

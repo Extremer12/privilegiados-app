@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { format } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { 
   Calendar as CalendarIcon, BookOpen, Users, MessageSquare, 
@@ -16,8 +16,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Calendar } from '@/components/ui/calendar';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -251,30 +249,15 @@ export function CreateSetlistDialog({
 
                   {/* Fecha */}
                   <div className="space-y-3">
-                    <Label className="text-xs uppercase font-black tracking-widest text-muted-foreground/80">Fecha del Servicio *</Label>
-                    <Popover>
-                      <PopoverTrigger asChild>
-                        <Button
-                          variant="outline"
-                          className={cn(
-                            "w-full h-14 justify-start text-left font-bold rounded-2xl bg-muted/50 border-border px-5 text-foreground",
-                            !date && "text-muted-foreground"
-                          )}
-                        >
-                          <CalendarIcon className="mr-3 h-5 w-5 text-secondary" />
-                          {date ? format(date, "PPPP", { locale: es }) : "Selecciona una fecha"}
-                        </Button>
-                      </PopoverTrigger>
-                      <PopoverContent className="w-auto p-0 rounded-3xl border-border bg-popover text-popover-foreground shadow-2xl" align="start">
-                        <Calendar
-                          mode="single"
-                          selected={date}
-                          onSelect={setDate}
-                          initialFocus
-                          locale={es}
-                        />
-                      </PopoverContent>
-                    </Popover>
+                    <Label htmlFor="service_date" className="text-xs uppercase font-black tracking-widest text-muted-foreground/80">Fecha del Servicio *</Label>
+                    <Input
+                      id="service_date"
+                      type="date"
+                      value={date ? format(date, "yyyy-MM-dd") : ""}
+                      onChange={(e) => setDate(e.target.value ? parseISO(e.target.value) : undefined)}
+                      className="bg-muted/50 border-border h-14 rounded-2xl text-base font-bold focus:border-secondary/40 px-5 text-foreground"
+                      required
+                    />
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

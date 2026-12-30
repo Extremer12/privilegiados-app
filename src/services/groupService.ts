@@ -384,7 +384,6 @@ export async function deleteGroupPermanently(groupId: string): Promise<void> {
     await db.from("group_members").delete().eq("group_id", groupId);
     await db.from("setlists").delete().eq("group_id", groupId);
     await db.from("events").delete().eq("group_id", groupId);
-    await db.from("theory_resources").delete().eq("group_id", groupId);
     await db.from("songs").delete().eq("group_id", groupId);
   } catch (cleanErr) {
     console.warn("Error en limpieza secundaria del grupo:", cleanErr);
