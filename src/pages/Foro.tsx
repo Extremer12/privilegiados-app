@@ -192,7 +192,7 @@ const Foro = () => {
 
   return (
     <>
-      <main className="h-[100dvh] overflow-hidden pt-20 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-4 px-3 sm:px-4 flex flex-col w-full">
+      <main className="fixed inset-0 z-20 overflow-hidden overscroll-none pt-20 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-4 px-3 sm:px-4 flex flex-col">
         <div className="max-w-4xl mx-auto w-full flex-1 min-h-0 flex flex-col">
           {/* Unified Chat Surface */}
           <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="flex-1 min-h-0 flex flex-col overflow-hidden">
@@ -265,7 +265,7 @@ const Foro = () => {
                 </div>
               ) : (
                 <>
-                  <div ref={messagesContainerRef} className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-2 relative">
+                  <div ref={messagesContainerRef} className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3 sm:p-4 space-y-2 relative">
                     {messages.length === 0 ? (
                       <div className="h-full flex items-center justify-center">
                         <EmptyState

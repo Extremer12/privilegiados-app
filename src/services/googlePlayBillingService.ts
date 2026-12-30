@@ -41,25 +41,28 @@ export async function getPlayBillingProducts(
       return { available: false, items: {} };
     }
 
-    const details = await service.getDetails(skus);
     const items: Record<string, PlayBillingProduct> = {};
+    try {
+      const details = await service.getDetails(skus);
+      for (const item of details) {
+        const currency = item.price?.currency || "ARS";
+        const numeric = Number(item.price?.value || 0);
+        const formattedPrice = item.price?.value
+          ? new Intl.NumberFormat("es-AR", {
+              style: "currency",
+              currency,
+              maximumFractionDigits: 0,
+            }).format(numeric)
+          : "";
 
-    for (const item of details) {
-      const currency = item.price?.currency || "ARS";
-      const numeric = Number(item.price?.value || 0);
-      const formattedPrice = item.price?.value
-        ? new Intl.NumberFormat("es-AR", {
-            style: "currency",
-            currency,
-            maximumFractionDigits: 0,
-          }).format(numeric)
-        : "";
-
-      items[item.itemId] = {
-        itemId: item.itemId,
-        title: item.title,
-        formattedPrice,
-      };
+        items[item.itemId] = {
+          itemId: item.itemId,
+          title: item.title,
+          formattedPrice,
+        };
+      }
+    } catch {
+      // Service exists even if SKU details couldn't be pre-fetched yet
     }
 
     return { available: true, items };
