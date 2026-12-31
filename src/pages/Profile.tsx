@@ -192,117 +192,140 @@ const Profile = () => {
   }
 
   return (
-    <main className="flex-1 pt-20 pb-24 px-4 safe-top safe-bottom w-full">
-      <div className="max-w-2xl mx-auto space-y-6">
-        {/* Main Profile Info Card */}
-        <Card className="p-6 md:p-8 card-gradient border-secondary/20 rounded-2xl shadow-sm">
-          <div className="flex flex-col items-center mb-6">
-            <div className="relative mb-4">
-              <Avatar className="w-24 h-24 md:w-32 md:h-32 ring-2 ring-secondary/20">
-                <AvatarImage src={avatarUrl || undefined} alt={fullName} />
-                <AvatarFallback className="bg-secondary/20 text-secondary text-2xl md:text-4xl">
-                  {fullName.charAt(0).toUpperCase() || "U"}
-                </AvatarFallback>
-              </Avatar>
-              <label
-                htmlFor="avatar-upload"
-                className="absolute bottom-0 right-0 w-10 h-10 rounded-full bg-secondary text-secondary-foreground flex items-center justify-center cursor-pointer hover:bg-secondary/90 transition-colors shadow-lg"
-              >
-                <Camera className="w-5 h-5" />
-                <input
-                  id="avatar-upload"
-                  type="file"
-                  accept="image/*"
-                  onChange={uploadAvatar}
-                  disabled={uploadMutation.isPending}
-                  className="hidden"
-                />
-              </label>
-            </div>
-            <p className="text-sm text-muted-foreground font-medium">{user.email}</p>
+    <main className="flex-1 pt-20 pb-24 px-3 sm:px-6 safe-top safe-bottom w-full">
+      <div className="max-w-2xl mx-auto space-y-5">
+        {/* Page Header */}
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
+              Mi Perfil
+            </h1>
+            <p className="text-xs sm:text-sm text-muted-foreground">
+              Información personal y configuración de cuenta
+            </p>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={signOut}
+            className="h-9 px-3 rounded-xl border-border text-xs font-semibold gap-1.5 shrink-0"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            Salir
+          </Button>
+        </div>
+
+        {/* Identity Summary Card */}
+        <Card className="surface-glass p-5 rounded-2xl flex items-center gap-4">
+          <div className="relative shrink-0">
+            <Avatar className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border border-border">
+              <AvatarImage src={avatarUrl || undefined} alt={fullName} className="object-cover" />
+              <AvatarFallback className="bg-muted text-foreground font-extrabold text-xl rounded-2xl">
+                {fullName.charAt(0).toUpperCase() || "U"}
+              </AvatarFallback>
+            </Avatar>
+            <label
+              htmlFor="avatar-upload"
+              className="absolute -bottom-1 -right-1 w-7 h-7 rounded-lg bg-secondary text-secondary-foreground flex items-center justify-center cursor-pointer hover:opacity-90 transition-opacity shadow-sm"
+              title="Cambiar foto"
+            >
+              {uploadMutation.isPending ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Camera className="w-3.5 h-3.5" />
+              )}
+              <input
+                id="avatar-upload"
+                type="file"
+                accept="image/*"
+                onChange={uploadAvatar}
+                disabled={uploadMutation.isPending}
+                className="hidden"
+              />
+            </label>
           </div>
 
-          <div className="space-y-4 mb-6">
-            <div>
-              <Label htmlFor="fullName" className="text-foreground font-semibold text-xs uppercase tracking-wider">
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <h2 className="text-base sm:text-lg font-extrabold text-foreground truncate">
+              {fullName || "Integrante"}
+            </h2>
+            <p className="text-xs text-muted-foreground truncate">{user.email}</p>
+            <div className="flex items-center gap-2 flex-wrap pt-0.5">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-lg bg-muted border border-border text-[11px] font-semibold text-foreground/85">
+                {role || "Miembro"}
+              </span>
+              <span className="text-[11px] text-muted-foreground font-medium">
+                Desde{" "}
+                {new Date(user.created_at).toLocaleDateString("es-ES", {
+                  month: "short",
+                  year: "numeric",
+                })}
+              </span>
+            </div>
+          </div>
+        </Card>
+
+        {/* Edit Info Card */}
+        <Card className="surface-glass p-5 rounded-2xl space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="fullName" className="text-xs font-bold text-muted-foreground">
                 Nombre Completo
               </Label>
               <Input
                 id="fullName"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                className="bg-background/50 border-secondary/20 mt-1 h-11"
+                className="bg-muted/50 border-border rounded-xl h-10 text-sm"
                 placeholder="Tu nombre completo"
               />
             </div>
 
-            <div>
-              <Label className="text-foreground font-semibold text-xs uppercase tracking-wider">
-                Rol en el Grupo (Asignado por Administrador)
+            <div className="space-y-1.5">
+              <Label className="text-xs font-bold text-muted-foreground">
+                Rol en el Grupo
               </Label>
-              <div className="bg-background/30 border border-secondary/20 rounded-xl px-3.5 py-2.5 mt-1 text-sm text-foreground/80 cursor-not-allowed font-medium">
+              <div className="bg-muted/40 border border-border rounded-xl px-3.5 h-10 flex items-center text-sm text-muted-foreground font-medium cursor-not-allowed">
                 {role || "Miembro"}
               </div>
             </div>
-
-            <div>
-              <Label htmlFor="bio" className="text-foreground font-semibold text-xs uppercase tracking-wider">
-                Biografía
-              </Label>
-              <Textarea
-                id="bio"
-                value={bio}
-                onChange={(e) => setBio(e.target.value)}
-                className="bg-background/50 border-secondary/20 min-h-[100px] mt-1 rounded-xl"
-                placeholder="Cuéntanos un poco sobre ti..."
-              />
-            </div>
-
-            <div className="p-4 bg-background/30 rounded-xl border border-border/40">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1">
-                Miembro desde
-              </h2>
-              <p className="text-foreground font-medium text-sm">
-                {new Date(user.created_at).toLocaleDateString("es-ES", {
-                  year: "numeric",
-                  month: "long",
-                  day: "numeric",
-                })}
-              </p>
-            </div>
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-1.5">
+            <Label htmlFor="bio" className="text-xs font-bold text-muted-foreground">
+              Biografía / Instrumentos
+            </Label>
+            <Textarea
+              id="bio"
+              value={bio}
+              onChange={(e) => setBio(e.target.value)}
+              className="bg-muted/50 border-border min-h-[88px] rounded-xl text-sm"
+              placeholder="Ej: Guitarra acústica y voces..."
+            />
+          </div>
+
+          <div className="pt-1 flex justify-end">
             <Button
               variant="hero"
-              className="w-full h-11 rounded-xl font-bold"
+              className="w-full sm:w-auto h-10 px-6 rounded-xl font-bold text-xs gap-1.5"
               onClick={saveProfile}
               disabled={saveMutation.isPending}
             >
-              <Save className="w-4 h-4 mr-2" />
+              <Save className="w-4 h-4" />
               {saveMutation.isPending ? "Guardando..." : "Guardar Cambios"}
-            </Button>
-
-            <Button
-              variant="outline"
-              className="w-full h-11 rounded-xl border-border text-foreground hover:bg-muted font-semibold"
-              onClick={signOut}
-            >
-              <LogOut className="w-4 h-4 mr-2" />
-              Cerrar Sesión
             </Button>
           </div>
         </Card>
 
         {/* Danger Zone Card */}
-        <Card className="p-6 md:p-8 border-destructive/30 bg-destructive/5 rounded-2xl shadow-sm space-y-6">
-          <div className="flex items-center gap-2.5 pb-3 border-b border-destructive/20">
-            <ShieldAlert className="w-5 h-5 text-destructive" />
+        <Card className="p-5 border border-destructive/25 bg-card rounded-2xl space-y-4">
+          <div className="flex items-center gap-2.5 pb-3 border-b border-border">
+            <ShieldAlert className="w-4.5 h-4.5 text-destructive shrink-0" />
             <div>
-              <h2 className="text-base font-extrabold text-destructive tracking-tight">
+              <h2 className="text-sm font-extrabold text-destructive tracking-tight">
                 Zona de Peligro
               </h2>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-[11px] text-muted-foreground">
                 Acciones irreversibles sobre tu cuenta o grupos administrados.
               </p>
             </div>
@@ -310,22 +333,17 @@ const Profile = () => {
 
           {/* Option: Delete Active Group (Only visible if admin of active group) */}
           {activeGroup && isGroupAdmin && (
-            <div className="p-4 rounded-xl bg-card border border-destructive/20 space-y-3">
-              <div className="flex items-start gap-3">
-                <div className="p-2 rounded-lg bg-destructive/10 text-destructive shrink-0 mt-0.5">
-                  <Users className="w-4 h-4" />
-                </div>
-                <div className="space-y-1 flex-1">
-                  <h3 className="text-sm font-bold text-foreground">
-                    Eliminar el Grupo "{activeGroup.name}"
-                  </h3>
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    Esta acción eliminará definitivamente el grupo, todos sus repertorios, canciones exclusivas, eventos y desvinculará a todos sus miembros.
-                  </p>
-                </div>
+            <div className="p-4 rounded-xl bg-muted/40 border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="space-y-0.5 min-w-0">
+                <h3 className="text-xs sm:text-sm font-bold text-foreground">
+                  Eliminar grupo "{activeGroup.name}"
+                </h3>
+                <p className="text-[11px] text-muted-foreground leading-relaxed">
+                  Borra definitivamente repertorios, canciones y eventos del grupo.
+                </p>
               </div>
 
-              <div className="pt-2 flex justify-end">
+              <div className="shrink-0">
                 <AlertDialog>
                   <AlertDialogTrigger asChild>
                     <Button
@@ -396,22 +414,17 @@ const Profile = () => {
           )}
 
           {/* Option: Delete User Account */}
-          <div className="p-4 rounded-xl bg-card border border-destructive/20 space-y-3">
-            <div className="flex items-start gap-3">
-              <div className="p-2 rounded-lg bg-destructive/10 text-destructive shrink-0 mt-0.5">
-                <UserX className="w-4 h-4" />
-              </div>
-              <div className="space-y-1 flex-1">
-                <h3 className="text-sm font-bold text-foreground">
-                  Eliminar mi Cuenta
-                </h3>
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  Eliminará tu perfil, datos personales y accesos permanentemente. Si eres administrador principal de un grupo, el rango se transferirá automáticamente al integrante de mayor jerarquía. Si eres el único miembro, el grupo será eliminado.
-                </p>
-              </div>
+          <div className="p-4 rounded-xl bg-muted/40 border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="space-y-0.5 min-w-0">
+              <h3 className="text-xs sm:text-sm font-bold text-foreground">
+                Eliminar mi Cuenta
+              </h3>
+              <p className="text-[11px] text-muted-foreground leading-relaxed">
+                Borra tu perfil y accesos permanentemente (transfiere grupos si eres administrador).
+              </p>
             </div>
 
-            <div className="pt-2 flex justify-end">
+            <div className="shrink-0">
               <AlertDialog>
                 <AlertDialogTrigger asChild>
                   <Button

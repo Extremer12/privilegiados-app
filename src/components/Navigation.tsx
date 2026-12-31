@@ -11,7 +11,6 @@ import { useAuth } from "@/hooks/useAuth";
 import { useTheme } from "@/hooks/useTheme";
 import { useGroup } from "@/hooks/useGroupContext";
 import { NotificationBell } from "./NotificationBell";
-import { GlobalSearch } from "./GlobalSearch";
 import { usePushNotifications } from "@/hooks/usePushNotifications";
 import { useModalBackHandler } from "@/hooks/useModalBackHandler";
 import { Switch } from "./ui/switch";
@@ -122,31 +121,25 @@ export const Navigation = () => {
   return (
     <>
       {/* HEADER BAR (Desktop & Mobile Top Slim Bar) */}
-      <header className="fixed top-0 left-0 right-0 z-30 bg-background/80 backdrop-blur-2xl border-b border-border/70 safe-top">
+      <header className="fixed top-0 left-0 right-0 z-30 bg-background/95 backdrop-blur-md border-b border-border safe-top">
         <nav className="container mx-auto px-4 lg:px-8">
-          <div className="flex items-center justify-between h-16">
+          <div className="flex items-center justify-between h-14 sm:h-16 gap-3">
             {/* Logo, Brand and Active Group Pill */}
             <div className="flex items-center gap-2.5 min-w-0">
               <Link to="/" className="flex items-center gap-2.5 group shrink-0">
-                <motion.div
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="relative"
-                >
-                  <img
-                    src="/logo.jpg"
-                    alt="Privilegiados"
-                    className="h-9 w-9 object-cover rounded-xl border border-border/80 shadow-sm"
-                  />
-                </motion.div>
-                <span className="hidden sm:block font-extrabold tracking-wide text-sm text-foreground uppercase group-hover:text-secondary transition-colors">
+                <img
+                  src="/logo.jpg"
+                  alt="Privilegiados"
+                  className="h-8 w-8 sm:h-9 sm:w-9 object-cover rounded-xl border border-border"
+                />
+                <span className="hidden sm:block font-extrabold tracking-tight text-sm text-foreground group-hover:text-secondary transition-colors">
                   Privilegiados
                 </span>
               </Link>
               {activeGroup && (
                 <Link
                   to="/grupos"
-                  className="hidden xs:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-muted/70 hover:bg-muted border border-border/60 text-[11px] font-semibold text-muted-foreground hover:text-foreground transition-colors truncate max-w-[140px] sm:max-w-[180px]"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-muted hover:bg-muted/80 border border-border text-[11px] font-semibold text-muted-foreground hover:text-foreground transition-colors truncate max-w-[130px] sm:max-w-[190px]"
                   title={activeGroup.name}
                 >
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
@@ -218,15 +211,14 @@ export const Navigation = () => {
               </Popover>
             </div>
 
-            {/* Actions (Search, Theme, Notification Bell, Profile) */}
-            <div className="flex items-center gap-2">
-              {user && <GlobalSearch />}
+            {/* Actions (Theme, Notification Bell, Profile) */}
+            <div className="flex items-center gap-2 shrink-0">
               {user && (
                 <Button
                   variant="ghost"
                   size="icon"
                   onClick={toggleTheme}
-                  className="w-9 h-9 rounded-xl bg-muted/50 hover:bg-secondary/15 text-muted-foreground hover:text-secondary border border-border/70 transition-all"
+                  className="w-9 h-9 rounded-xl bg-muted/60 hover:bg-muted text-muted-foreground hover:text-foreground border border-border transition-colors"
                   title={theme === "dark" ? "Activar Modo Claro" : "Activar Modo Oscuro"}
                   aria-label={theme === "dark" ? "Activar Modo Claro" : "Activar Modo Oscuro"}
                 >
@@ -238,26 +230,18 @@ export const Navigation = () => {
               {/* Avatar Header Button */}
               {user ? (
                 <Link to="/perfil" className="flex items-center">
-                  <motion.div 
-                    whileHover={{ scale: 1.05 }} 
-                    whileTap={{ scale: 0.95 }}
-                    className="relative p-0.5 rounded-xl bg-gradient-to-br from-secondary/40 via-transparent to-secondary/10 border border-secondary/25"
-                  >
-                    <Avatar className="w-8 h-8 rounded-[10px] border border-background object-cover">
-                      <AvatarImage src={profile?.avatar_url || undefined} className="object-cover" />
-                      <AvatarFallback className="bg-secondary/20 text-secondary font-bold text-xs uppercase rounded-[10px]">
-                        {profile?.full_name?.charAt(0) || "P"}
-                      </AvatarFallback>
-                    </Avatar>
-                  </motion.div>
+                  <Avatar className="w-9 h-9 rounded-xl border border-border hover:border-secondary transition-colors object-cover">
+                    <AvatarImage src={profile?.avatar_url || undefined} className="object-cover" />
+                    <AvatarFallback className="bg-muted text-foreground font-bold text-xs uppercase rounded-xl">
+                      {profile?.full_name?.charAt(0) || "P"}
+                    </AvatarFallback>
+                  </Avatar>
                 </Link>
               ) : (
                 <Link to="/auth" className="hidden md:block">
-                  <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
-                    <Button variant="hero" size="default" className="rounded-xl h-9 px-5">
-                      Iniciar Sesión
-                    </Button>
-                  </motion.div>
+                  <Button variant="hero" size="default" className="rounded-xl h-9 px-5">
+                    Iniciar Sesión
+                  </Button>
                 </Link>
               )}
             </div>
